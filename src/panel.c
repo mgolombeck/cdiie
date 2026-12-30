@@ -5,7 +5,7 @@ extern u8 scr, rep, shuf, prog, ord[99], on, op, plist[99], pn, newart, newscsi,
 extern char sb[64]; extern u8 sn;
 void __fastcall__ s2(u8 v); void sc(char c); void __fastcall__ ss(const char *s); void __fastcall__ sdec(u8 v); void __fastcall__ stime(u16 s);
 u8 waitkey(void); u8 __fastcall__ inprog(u8 t); void __fastcall__ order(u8 first); void __fastcall__ start(u8 t);
-void net_test(void); void tphide(void); void net_reset(void); u8 rnd8(void);
+u8 net_try(void); void tphide(void); void net_reset(void); u8 rnd8(void);
 
 #ifdef GS
 #include "../gs/gs.h"
@@ -222,6 +222,18 @@ static void __fastcall__ edit(u8 row, char *d)
         else if (k > 32 && k < 127 && n < 38) b[n++] = k;
     }
 }
+/* key T */
+static void __fastcall__ sip(u8 *p) { sdec(p[0]); sc('.'); sdec(p[1]); sc('.'); sdec(p[2]); sc('.'); sdec(p[3]); }
+static void net_test(void)
+{
+    u8 r = net_try();
+    sn = 0;
+    if (r) {
+        ss(ncard == 1 ? "Uthernet II" : ncard == 2 ? "CoGS" : ncard == 3 ? "FujiNet" : "Modem");
+        ss(" ready");
+        if (ncard < 3) { ss(", address "); sip(ipa); }
+    } else { ss("Failed: "); ss(nerr == NE_CARD ? "no card found" : nerr == NE_LINK ? "no link" : nerr == NE_DHCP ? "no address (DHCP)" : "no answer"); }
+}
 void p_setup(void)
 {
     u8 cur = 0, k, i, d, art = cf.art, sl = cf.scsi;
@@ -277,7 +289,7 @@ void p_help(void)
         "A  cover on the disc on / off", "L  next CD-ROM drive      V  drive log", "O  settings (network, modem, titles)", "Q  quit (the music plays on)", "Mouse and joystick work, too: button 0 = Return, 1 = play/pause, back",
         "Screen: Daniel, 8 Bit Shack      Engine: GS/OS95"};
     u8 i;
-    head(NAME "   Keys                                                    Version 1.0.4");
+    head(NAME "   Keys                                                    Version 1.0.6");
     for (i = 0; i < 15; ++i) item(2, i + 3, 78, h[i], 0);
     waitkey();
 }

@@ -15,7 +15,7 @@ def boot(net='uth',mouse=True,disk=None,prep=None,wait=True):
     return m,cd,sc,n
 class Tabu:
     n=0
-    def rd(s,r): Tabu.n+=1; return 0
+    def rd(s,r): Tabu.n+=r>=8; return 0      # (the 6551 is at 8-11; the search for a CoGS reads 5)
     def wr(s,r,v): Tabu.n+=1
 reg=lambda m,n:ctypes.c_ubyte.in_dll(m.L,n).value
 scr=lambda m:bytes(m.ram[0xE1][0x2000:0x9D00])

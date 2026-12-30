@@ -15,7 +15,7 @@ u8 lgop[LGN], lgr[LGN], lgx[LGN], lgy[LGN], lgz[LGN], lgp; u16 lgti[LGN];
 #endif
 #pragma bss-name (pop)
 u8 t0, t1, trk, st, disc, ended, mode, ndrv, drv;
-u8 rm, rs, am, as, af;
+u8 rm, rs, am, as;
 u8 cd_err, sense[18];
 u8 demo;
 #ifdef GS
@@ -102,6 +102,7 @@ static u8 __fastcall__ bin(u8 b) { return (b >> 4) * 10 + (b & 15); }
 static u8 __fastcall__ bcd(u8 b) { u8 h = 0; while (b >= 10) { b -= 10; h += 16; } return h | b; }
 
 #define ROM(s,o) (*(volatile u8 *)(0xC000 + ((u16)(s) << 8) + (o)))
+#define REG(s,o) (*(volatile u8 *)(0xC080 + ((u16)(s) << 4) + (o)))
 #pragma code-name (push, "OVPAN")
 /* all CD-ROM drives on all SCSI cards. Returns the number of cards */
 u8 cd_scan(void)
@@ -119,7 +120,7 @@ u8 cd_scan(void)
             rfl[0] = 3; rfl[1] = 0x80; rfl[2] = (u8)(u16)nb; rfl[3] = (u16)nb >> 8; rfl[4] = 1;
             sp_list = (u16)rfl; sp_cmd = 0;
             if (!sp_call() && nb[0] == 'C' && nb[1] == 'V' && nb[2] == 'T') { sc_hs = 3; sc_slot = s << 4; sc_own = 0; }
-            else if (!(ROM(s,0xFB) & 2)) continue;
+            else if (!(ROM(s,0xFB) & 2) || (REG(s,5) == 0xA2 && REG(s,6))) continue;   /* $A2: a CoGS */
         }
         if (sc_hs != 3 && !scsi_probe(s << 4)) continue;
         ++cards;
@@ -253,6 +254,8 @@ u8 cd_toc(void)
    long (wait): asked too early, some stop where the laser just is and play from
    there. Then it must say that it is at the new place (tgt, seconds). If it plays
    somewhere else, it is sent there again, each time in another way (way). */
+static u16 off;                 /* it plays there, but names a place that far away */
+static u8 k_;                   /* it was sent to the beginning of a title */
 static u8 part;                 /* it was told to play only a part: go on at once */
 u8 seek, lost, quiet; static u8 bad, back, way, sm_, ss_, sf_; static u16 seekt, tgt, sd, wait_, last, qd;
 static u8 from1(void);
@@ -274,7 +277,7 @@ static u8 finish(void)
    plays. It has stopped when it says so for about eight seconds and its place does
    not move (at the end twice, in a program four times). The disc is out when the drive says "no medium" three times.
    lost = no sensible answer for a long time: nothing starts by itself then. */
-/* what the drive is doing: st, trk, rm:rs, am:as:af. ended = it stopped by itself */
+/* what the drive is doing: st, trk, rm:rs, am:as. ended = it stopped by itself */
 void cd_status(void)
 {
     u8 was = st, x, t; u8 *p, *q; u16 d, w;
@@ -289,7 +292,7 @@ void cd_status(void)
             }
         }
         rm = dmp / 60; rs = dmp % 60;
-        d = tsec(trk) + dmp; am = d / 60; as = d % 60; af = 0;
+        d = tsec(trk) + dmp; am = d / 60; as = d % 60;
         return;
     }
     w = ticks - seekt;
@@ -326,15 +329,23 @@ void cd_status(void)
     if (seek) {
         if (!x && cb[mode == 2] == (mode == 2 ? 0x14 : 4)) ;    /* cannot be read there: more() */
         else if (x != st || d + 1 < tgt || d > tgt + 3 + w / 50) {
-            if (st == ST_PLAY && way < 5) {
-                if (sd == 0xFFFF) sd = d;
-                /* it plays on, but not there; or it does not play at all */
-                if (x == ST_PLAY ? d != sd && (d + 5 < tgt || (back && d > tgt)) && d - sd < 60 : w > (x ? 120 : 480)) {
-                    ++way; from1();
-                    return;
+            if (!k_) {
+                /* FF, REW, a click into the bar: the CR-8005 plays there at once, but its answers do
+                   not fit. Sending it there again would only repeat the music */
+                if (w < 180) return;
+                if (x == ST_PAUSE && st == ST_PLAY) { cz(); sc_cdb[8] = 1; gon(0x4B); x = ST_PLAY; }
+                if (x == ST_PLAY) off = tgt + w / 60 - d;
+            } else {
+                if (st == ST_PLAY && way < 5) {
+                    if (sd == 0xFFFF) sd = d;
+                    /* it plays on, but not there; or it does not play at all */
+                    if (x == ST_PLAY ? d != sd && (d + 5 < tgt || (back && d > tgt)) && d - sd < 60 : w > (x ? 120 : 480)) {
+                        ++way; from1();
+                        return;
+                    }
                 }
+                if (w < 600) return;
             }
-            if (w < 600) return;
         }
         seek = 0;
     }
@@ -345,8 +356,15 @@ void cd_status(void)
     quiet = 0;
     st = x;
     if (x) {
-        if (t >= t0 && t <= t1) trk = t;
-        last = d; am = p[0]; as = p[1]; af = p[2]; rm = q[0]; rs = q[1];
+        if (off && d - last > 3) {
+            d += off;
+            if (trk < t1 && d >= tsec(trk + 1)) ++trk;
+            w = d - tsec(trk); q[0] = w / 60; q[1] = w % 60;
+        } else {
+            off = 0;
+            if (t >= t0 && t <= t1) trk = t;
+        }
+        last = d; am = d / 60; as = d % 60; rm = q[0]; rs = q[1];
     } else {
         rm = rs = 0;
         if (was == ST_PLAY && !more()) { ended = 1; if (!one) trk = t0; }
@@ -367,9 +385,10 @@ static u32 a_, b_;
 static void lba(void) { u8 *p = (u8 *)&a_; cz(); sc_cdb[2] = p[3]; sc_cdb[3] = p[2]; sc_cdb[4] = p[1]; sc_cdb[5] = p[0]; }
 static u8 from1(void)
 {
-    u8 e = upto(), r, k;
+    u8 e = upto(), r;
     seek = 1; seekt = ticks; sd = 0xFFFF; wait_ = way < 3 ? 60 << way : way < 6 ? 240 : 60;
-    part = 0;
+    part = 0; off = 0;
+    k_ = sf_ == tf[trk] && tgt == tsec(trk);
     if (stopped) { spin(); stopped = 0; }
     if (mode == 2) {
         a_ = tgt * 75UL + sf_ - 150;
@@ -382,8 +401,7 @@ static u8 from1(void)
             gon(0x2B);
         }
         if (way == 4) { go0(0x1B); spin(); }
-        k = sf_ == tf[trk] && tgt == tsec(trk);     /* from the beginning of a title? */
-        if (!plm && !(way == 2 && k)) {             /* PLAY AUDIO MSF */
+        if (!plm && !(way == 2 && k_)) {             /* PLAY AUDIO MSF */
             cz();
             sc_cdb[3] = sm_; sc_cdb[4] = ss_; sc_cdb[5] = sf_;
             sc_cdb[6] = tm[e]; sc_cdb[7] = ts[e]; sc_cdb[8] = tf[e];
@@ -393,7 +411,7 @@ static u8 from1(void)
         }
         /* The CR-8004 of the AppleCD 300 refuses that. From the beginning of a title:
            PLAY AUDIO TRACK/INDEX, as GS/OS95 does */
-        if (k) {
+        if (k_) {
             cz();
             sc_cdb[4] = trk; sc_cdb[5] = 1; sc_cdb[7] = e - 1; sc_cdb[8] = 99;
             r = gon(0x48);
@@ -460,7 +478,7 @@ u8 __fastcall__ cd_play(u8 t, u8 single)
     if (t < t0 || t > t1 || isdata(t)) return 0;
     trk = t; one = single; rm = rs = 0;
     if (demo) { st = ST_PLAY; dm0 = ticks; dmp = 0; ended = 0; return 1; }
-    am = tm[t]; as = ts[t]; af = tf[t];
+    am = tm[t]; as = ts[t];
     return from(tm[t], ts[t], tf[t]);
 }
 void cd_pause(void)

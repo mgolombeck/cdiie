@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # The two user manuals as PDF. Needs weasyprint; pictures: shots.py gs, shots.py 2e
-#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.4.pdf, ../CDIIGS_User_Manual_v1.0.4.pdf
+#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.6.pdf, ../CDIIGS_User_Manual_v1.0.6.pdf
 import os,re,sys
 from weasyprint import HTML
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-VER='1.0.4'; DATE='29 December 2026'
+VER='1.0.6'; DATE='30 December 2026'
 def build(GS):
     P='CD//gs' if GS else 'CD//e'; I='gs_' if GS else '2e_'
     g=lambda a,b='':a if GS else b                       # text for the IIgs / the IIe
@@ -36,8 +36,8 @@ def build(GS):
     h2('Where the sound comes from')
     p('The drive plays the CD by itself, and <b>the sound comes out of the drive</b>: from its headphone socket or its audio output at the back. The computer only tells it what to do. If you hear nothing, look at the drive first, not at the computer.')
     h2('How well it is tested')
-    if GS: p('CD//gs has been tested on a real Apple IIgs with an Apple II High-Speed SCSI Card, an AppleCD 300 and an Uthernet II. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
-    else: p('CD//e has been tested on a real enhanced Apple IIe with an Apple II High-Speed SCSI Card, an AppleCD 300 and an Uthernet II. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
+    if GS: p('CD//gs has been tested on real Apple IIgs computers with an Apple II High-Speed SCSI Card, the CD-ROM drives AppleCD 300 and MATSHITA CR-8005, and the network cards Uthernet II and CoGS. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
+    else: p('CD//e has been tested on real computers with an Apple II High-Speed SCSI Card, the drives AppleCD 300 and MATSHITA CR-8005, and an Uthernet II. Everything else named here has run only in an emulator so far. If you use it, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
 
     h1('Quick start')
     p('If your SCSI card and your drive are already working, this page is all you need. Everything is explained in detail later.')
@@ -68,7 +68,7 @@ def build(GS):
     p('This is optional. Without it %s plays just as well, only without names and pictures.'%P)
     A(table(['Card','Notes'],[
         ['Uthernet II','Any free slot. Gets its address from your router (DHCP)'],
-        ['CoGS','Any free slot except 6. Set up its network with its own software first'],
+        ['CoGS','Any slot except 6. It may also be your disk drive. Set up its network with its own software first'],
         ['FujiNet','On the SmartPort. Set up its network with its own software first'],
         ['WiFi modem',g('On the modem port, the printer port, or on a Super Serial Card. ','On a Super Serial Card. ')+'Hardware handshake (RTS/CTS) must be on']]))
 
@@ -234,6 +234,7 @@ def build(GS):
         ['The time runs, but there is no sound','The sound comes from the drive. Connect headphones or speakers there and turn up its volume control'],
         ['The names or the cover are wrong','Different CDs can have the same number, and the picture search can make mistakes. The names cannot be changed. %s switches off the cover'%k('A')],
         ['The music stops or starts again after 3 minutes and 38 seconds','You are using a version before 1.0.3 with an AppleCD 300. Update the program'],
+        ['After FF or REW the music starts again several times','You are using a version before 1.0.6. Update the program'],
         ['The names come on one Apple but not on another','Each disk has its own folder <code>CDDB</code>. One computer may show names that it saved earlier, while the other has to ask the server. Press %s, or copy the files from <code>CDDB</code>%s'%(k('I'),g('. The covers of the IIe version cannot be used, the names can','. The covers of the IIgs version cannot be used, the names can'))],
         ['The music stops in the middle','Some drives stop at the end of a title or at a scratch. The player waits about eight seconds and then goes on by itself. If it does not, take a photo of the drive log'],
         ['The buttons move by themselves','The joystick is not centred, see “Joystick”']]+([] if GS else [['Coloured edges on the letters','This is normal for double hi-res graphics on a colour monitor']]),'wide'))
@@ -257,10 +258,12 @@ def build(GS):
 
     h1('What has changed',1)
     A(table(['Version','Changes'],[
-        ['1.0.4','The second title server is asked whenever the first one does not deliver. A CD that is not known and a server that does not answer now have different messages'],
+        ['1.0.6','After FF, REW or a click into the bar the music no longer starts again'],
+        ['1.0.5','A CoGS card is found although it also works as a disk drive'],
+        ['1.0.4','The second title server is asked, too, and unknown CDs and servers that do not answer have different messages'],
         ['1.0.3','AppleCD 300: the music no longer stops after 3 minutes and 38 seconds'],
-        ['1.0.2','While a CD is playing, the player only watches the drive. The joystick counts only after two quiet seconds. The drive log shows how a button was pressed'],
-        ['1.0.1','Scratches and short errors no longer make the player think that the CD has been changed'],
+        ['1.0.2','The player only watches a CD that is playing. The drive log shows how a button was pressed'],
+        ['1.0.1','Scratches no longer look like a changed CD'],
         ['1.0','First release']],'num'))
 
     h1('Using an emulator',1)

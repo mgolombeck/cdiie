@@ -364,6 +364,7 @@ static u8 cg_start(void)
     cgl = 0; cgt = 120;
     iw(4, 8);                   /* the frame parser starts again */
     t0set(); while (ticks - t_0 < 2) tick();
+    while (io_rd(1) & 0x80) if (!cframe()) break;   /* left over from another program */
     chdr(0, 0);                 /* PING */
     if (!cwait(0x80)) { nerr = NE_CARD; return 0; }
     chdr(8, 0);                 /* NETINFO */
@@ -616,8 +617,9 @@ u8 net_start(void)
     if (up) { if (ncard < 3 || ncard == 4) io_slot = ac_slot; return 1; }
     if (w == 5) { nerr = NE_CARD; return 0; }
     ncard = 0;
-    if (!w || w == 2)           /* CoGS: only reads */
-        for (s = 7; s && !ncard; --s) if (s != 6 && !taken(s) && cg_probe(s)) ncard = 2;
+    /* CoGS: only reads, and in every slot but that of the CD drive: its firmware makes it look like a disk card */
+    if (!w || w == 2)
+        for (s = 7; s && !ncard; --s) if (s != 6 && (u8)(s << 4) != sc_slot && cg_probe(s)) ncard = 2;
     if (!ncard && (!w || w == 3) && fn_probe()) ncard = 3;
     if (!ncard && (!w || w == 1))
         for (s = 7; s && !ncard; --s) if (!taken(s) && uth_probe(s)) ncard = 1;

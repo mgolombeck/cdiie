@@ -66,7 +66,7 @@ extern struct conf cf;
 extern u8 tm[NTMAX+1], ts[NTMAX+1], tf[NTMAX+1], tc[NTMAX+1];
 extern u8 t0, t1, trk, st, disc, ended, mode, ndrv, drv;
 extern u8 rm, rs;           /* time in the track */
-extern u8 am, as, af;       /* place on the disc */
+extern u8 am, as;           /* place on the disc */
 extern char dname[41];
 extern u8 cd_err, sense[18];
 u8 cd_scan(void); void cd_select(u8 d);

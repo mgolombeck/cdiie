@@ -47,6 +47,10 @@ so code of an overlay needs a source file of its own. Room is tight: look at the
   works, but plays 16384 blocks (218 s) and then stops. So `from1` uses PLAY AUDIO TRACK/INDEX ($48)
   from the beginning of a title, as GS/OS95 does, else $A5, and $45 only to the end of the title
   (`part`). `plm` remembers what the drive refuses. `test/tlimit.py` has this drive.
+- The CR-8005 plays at once after a jump into the middle of a title, but its answers do not fit (seen in a video;
+  what it says exactly is not known yet). So such a jump is never repeated: after three seconds the drive is believed.
+  If it says "paused" it gets a RESUME; if it names another place, `off` corrects it. Jumps to the beginning of a
+  title are still checked (`k_`). `test/tff.py` has such drives.
 - `info_lookup` asks the second title server whenever the first one has not delivered. Only the answer 202
   means "not in the database"; anything else is `NE_SRV`, shown with both HTTP codes (`test/tsrv.py`).
 - Key V shows the last commands and answers (`lgo`, `lg3`; `p_log` in `panel.c`), and whether a
@@ -57,6 +61,9 @@ so code of an overlay needs a source file of its own. Room is tight: look at the
 ## Network (`net.c`)
 One TCP connection to port 80 at a time, no TLS. Data ports are always accessed with plain
 absolute addresses, because indexed writes may read the register first.
+
+A CoGS has disk firmware ($Cn01 = $20, $Cn03 = $00, ...). So it is looked for in every slot except 6 by its own
+signature ($C0n5 = $A2, $C0n6 not 0), with reads only, and `cd_scan` skips it. The slot of the CD drive is left out. `test/tcogs.py` has such a card.
 
 ## Covers (`find.c`, `cover.c`)
 Deezer gives the address of the picture, wsrv.nl turns it into a small GIF. If Deezer has

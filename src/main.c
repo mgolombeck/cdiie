@@ -628,21 +628,8 @@ u8 waitkey(void)
     return k;
 }
 u8 __fastcall__ inprog(u8 t) { u8 i; for (i = 0; i < pn; ++i) if (plist[i] == t) return i + 1; return 0; }
-static void __fastcall__ sip(u8 *p) { sdec(p[0]); sc('.'); sdec(p[1]); sc('.'); sdec(p[2]); sc('.'); sdec(p[3]); }
 u8 newart, newscsi;
-void net_test(void)
-{
-    ov(0);
-    net_reset();
-    sn = 0;
-    if (net_start()) {
-        ss(ncard == 1 ? "Uthernet II" : ncard == 2 ? "CoGS" : ncard == 3 ? "FujiNet" : "Modem");
-        ss(" ready");
-        if (ncard < 3) { ss(", address "); sip(ipa); }
-    } else { ss("Failed: "); ss(nerr == NE_CARD ? "no card found" : nerr == NE_LINK ? "no link" : nerr == NE_DHCP ? "no address (DHCP)" : "no answer"); }
-    nabort = 0;
-    ov(1);
-}
+u8 net_try(void) { u8 r; ov(0); net_reset(); r = net_start(); nabort = 0; ov(1); return r; }
 void p_log(void); void p_tracks(void); void p_setup(void); void p_help(void); u8 init(void);
 #ifdef GS
 u8 __fastcall__ picture(const char *n);

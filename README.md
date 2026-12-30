@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIe%20%7C%20Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-65C02%20%7C%2065C816-blue)
 ![System](https://img.shields.io/badge/runs%20on-ProDOS%208-informational)
-![Version](https://img.shields.io/badge/version-1.0.4-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.6-brightgreen)
 ![Compiler](https://img.shields.io/badge/built%20with-cc65-orange)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20WiFi%20modem-9cf)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -19,7 +19,7 @@
 | <img src="docs/preview.gif" width="420" alt="CD//e in double hi-res, the disc is turning"> | <img src="docs/preview_gs.gif" width="420" alt="CD//gs in super hi-res, the disc is turning"> |
 | double hi-res | super hi-res |
 
-**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.4.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.4.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
+**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.6.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.6.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
 
 </div>
 
@@ -127,7 +127,7 @@ The [changelog](CHANGELOG.md) says what is new.
 | <kbd>X</kbd> | Repeat title / disc / off | <kbd>?</kbd> | Help |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Return</kbd> | Choose and press a button | <kbd>Q</kbd> | Quit, the music plays on |
 
-The [CD//e manual](docs/CDIIE_User_Manual_v1.0.4.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.4.pdf) explain everything, with pictures.
+The [CD//e manual](docs/CDIIE_User_Manual_v1.0.6.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.6.pdf) explain everything, with pictures.
 
 ## How well is it tested?
 
@@ -136,6 +136,8 @@ The [CD//e manual](docs/CDIIE_User_Manual_v1.0.4.pdf) and the [CD//gs manual](do
 | **CD//e** with High-Speed SCSI Card, AppleCD 300, Uthernet II | ✅ | ✅ |
 | **CD//e** with other SCSI cards, drives and network cards | not yet | ✅ |
 | **CD//gs** with High-Speed SCSI Card, AppleCD 300, Uthernet II | ✅ | ✅ |
+| **CoGS** network card in an Apple IIgs | ✅ | ✅ |
+| CD-ROM drive MATSHITA CR-8005 | ✅ | ✅ |
 | **CD//gs** with other SCSI cards, drives and network cards | not yet | ✅ |
 
 **You have one of these machines? Please try it and [tell us](https://github.com/mgolombeck/cdiie/issues) how it went**,
@@ -182,6 +184,19 @@ typed in so far. “Title servers do not answer” says nothing about the CD: pr
 <summary><b>The music stops or starts again after 3 minutes and 38 seconds</b></summary>
 
 That was a bug with the AppleCD 300, corrected in version 1.0.3. Please [update](#updating).
+</details>
+
+<details>
+<summary><b>After FF or REW the music starts again several times</b></summary>
+
+That was a bug with the drive MATSHITA CR-8005, corrected in version 1.0.6. Please [update](#updating).
+</details>
+
+<details>
+<summary><b>My CoGS card is not found</b></summary>
+
+Use version 1.0.5 or later. Earlier ones took the card for a disk drive. On the IIgs its slot must be set to
+“Your Card” in the Control Panel.
 </details>
 
 <details>
@@ -244,7 +259,7 @@ This is an experiment and has only run in the emulator so far.
 
 - **Daniel, 8 Bit Shack**: the idea, screen design, start-up pictures, and patient testing on a real IIe and a real
   IIgs. His photos of the drive log solved the riddle of the AppleCD 300
-- **Marc Golombeck**: program
+- **Marc Golombeck**: program, and testing on a real IIgs with a CoGS card
 - The engine comes from the CD player of [GS/OS95](https://github.com/mgolombeck/gsos95) and was rewritten for the 65C02
 
 ## License

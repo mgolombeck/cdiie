@@ -2,6 +2,20 @@
 
 All versions are for both programs, CD//e (Apple IIe) and CD//gs (Apple IIgs).
 
+## 1.0.6 (30 December 2026)
+
+Tested on real hardware, in addition to the list below: CoGS card in an Apple IIgs, drive MATSHITA CR-8005.
+
+- Fixed: with an AppleCD drive MATSHITA CR-8005 the music started again two or three times after FF, REW or a click
+  into the bar, and the time stood still for up to ten seconds. The drive had played the right place at once, but its
+  answers did not fit, and the player sent it there again and again.
+
+## 1.0.5 (30 December 2026)
+
+- Fixed: a real CoGS card was not found ("no card found"). It also works as a disk drive, and the player left
+  slots with disk cards alone when it looked for network cards.
+- The search for CD-ROM drives does not touch a CoGS card any more.
+
 ## 1.0.4 (29 December 2026)
 
 Tested on a real Apple IIe and a real Apple IIgs with High-Speed SCSI Card, AppleCD 300 and Uthernet II.

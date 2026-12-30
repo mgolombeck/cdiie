@@ -1,8 +1,8 @@
-CD//e  -  audio CD player for the 128K Apple IIe           Version 1.0.4, 29 Dec 2026
+CD//e  -  audio CD player for the 128K Apple IIe           Version 1.0.6, 30 Dec 2026
 ==================================================================================
 Screen design: Daniel (8 Bit Shack). Engine: from GS/OS95, rewritten for the 65C02.
 License: GPL v3 (ProDOS and the fonts belong to their owners).
-The complete manual: CDIIE_User_Manual_v1.0.4.pdf
+The complete manual: CDIIE_User_Manual_v1.0.6.pdf
 
 NEEDS
   Enhanced Apple IIe (65C02) with 128K
@@ -66,8 +66,8 @@ GOOD TO KNOW
   "$48 PLAY TITLE", is normal. The player then uses the command the drive knows.
 
 TESTED ON REAL HARDWARE
-  High-Speed SCSI Card, AppleCD 300 and Uthernet II. Everything else has run in an
-  emulator only, so reports are very welcome.
+  High-Speed SCSI Card, AppleCD 300 and Uthernet II; CoGS in an Apple IIgs; drive
+  MATSHITA CR-8005. Everything else has run in an emulator only, so reports are very welcome.
 
 PLEASE REPORT
   Which SCSI card and drive, and the exact text in the line below "album:".
