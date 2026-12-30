@@ -277,7 +277,7 @@ void p_help(void)
         "A  cover on the disc on / off", "L  next CD-ROM drive      V  drive log", "O  settings (network, modem, titles)", "Q  quit (the music plays on)", "Mouse and joystick work, too: button 0 = Return, 1 = play/pause, back",
         "Screen: Daniel, 8 Bit Shack      Engine: GS/OS95"};
     u8 i;
-    head(NAME "   Keys                                                      Version 1.0");
+    head(NAME "   Keys                                                    Version 1.0.4");
     for (i = 0; i < 15; ++i) item(2, i + 3, 78, h[i], 0);
     waitkey();
 }
@@ -296,7 +296,7 @@ void p_log(void)
         t = ticks - lgti[k]; sn = 0; sc('-'); sdec(t / 60 > 255 ? 255 : t / 60); sc('.'); sc('0' + (u8)(t % 60) / 6);
         item(2, i + 3, 8, sb, 0);
         sn = 0;
-        if (lgop[k] >= 0xF0) { ss("KEY  "); ss(bn[lgop[k] & 7]); ss("  title "); sdec(lgx[k]); }
+        if (lgop[k] >= 0xF0) { ss(lgy[k] ? lgy[k] == 2 ? "MOUSE  " : "JOYSTICK  " : "KEY  "); ss(bn[lgop[k] & 7]); ss("  title "); sdec(lgx[k]); }
         else if (lgop[k] == 0x42 && lgr[k] < 3 && !(lgr[k] == 1 && lgy[k] > 99)) { ss("   is "); ss(sn_[lgr[k]]); if (lgr[k]) { ss("  title "); sdec(lgx[k]); } else { ss("  code "); hx(lgx[k]); } ss("  at "); s2(lgy[k]); sc(':'); s2(lgz[k]); }
         else {
             ss("   $"); hx(lgop[k]);
@@ -352,3 +352,16 @@ u8 init(void)
     return 1;
 }
 
+/* why the network has not delivered, or r = 2: the disc is not known */
+extern u16 hst, dzs; extern char hexid[9];
+static void __fastcall__ code3(u16 v) { sc('0' + v / 100); sc('0' + v / 10 % 10); sc('0' + v % 10); }
+void __fastcall__ p_net(u8 r)
+{
+    static const char *const e[8] = {"", "No network card: offline", "Network: no link", "Network: name not found",
+        "Network: server refused", "Network: no answer", "Stopped", "Network: no address (DHCP)"};
+    sn = 0; sb[0] = 0;
+    if (r == 2) { ss("Disc "); ss(hexid); ss(" not in the database"); }
+    else if (nerr == NE_SRV) { ss("Title servers do not answer: "); code3(dzs); ss(", "); code3(hst); }
+    else ss(e[nerr]);
+    msg(sb);
+}

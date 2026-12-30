@@ -185,7 +185,7 @@ void __fastcall__ stime(u16 s) { u8 m = s / 60; if (m > 99) sc('1'); s2(m % 100)
 u8 scr;                  /* 0 player, else a panel is shown */
 static u8 frame; static u16 ftime, ptime, mtime;
 #pragma bss-name (push, "LOWBSS")
-static char mtext[48];
+char mtext[48];
 #pragma bss-name (pop)
 static u8 mshown;               /* a message stands in the drive's line */
 static u8 sel = 2;              /* chosen button */
@@ -449,15 +449,18 @@ static void mouse(void)
 /* the joystick as arrow keys, button 0 Return, button 1 Esc or play/pause */
 static u8 stick(void)
 {
-    static u8 last; u8 k = 0;
+    static u8 last, jn; u8 k = 0;
     if (ticks - jt < 3) return 0;
     jt = ticks;
     jread();
-    if (!jok) {                         /* there is one: it stands in the middle */
-        jok = jx > 24 && jx < 53 && jy > 24 && jy < 53;
+    /* There is one if it stands still in the middle for two seconds. An empty socket
+       can give any value now and then, and "up" would start the title again */
+    if (jx > 85 || jy > 85) jok = jn = 0;
+    if (!jok) {
+        if ((u8)(jx - 25) < 28 && (u8)(jy - 25) < 28 && (u8)(jx - jrep + 2) < 5) { if (++jn > 40) jok = 1; }
+        else { jn = 0; jrep = jx; }
         return 0;
     }
-    if (jx > 85 || jy > 85) { jok = 0; return 0; }
     if (*(volatile u8 *)0xC061 & 0x80 || jb) k = 13;
     else if (*(volatile u8 *)0xC062 & 0x80) k = scr ? 27 : ' ';
     else if (jx < 18) k = 8; else if (jx > 60) k = 21;
@@ -509,15 +512,16 @@ static u8 where(void)
     return py < 45 ? '?' : 0;
 }
 #endif
+static u8 src;                  /* 0 keyboard, 1 joystick, 2 mouse */
 /* the next key: keyboard, joystick, mouse. On the text screen a click is 0x80 + line */
 u8 inkey(void)
 {
     u8 k = kq;
-    kq = 0;
+    kq = src = 0;
     if (!k) k = key();
-    if (!k) k = stick();
+    if (!k && (k = stick()) != 0) src = 1;
     if (!k && click) {
-        --click;
+        --click; src = 2;
         k = !scr ? where() : scr == 2 ? 27 : 0x80 | LINE(py);
     }
     return k;
@@ -540,7 +544,7 @@ void idle(void)
         disc_blit(frame);
         if (ms_page) pshow();
     }
-    if (disc && ticks - ptime >= 24) {
+    if (disc && ticks - ptime >= (seek || quiet ? 24 : 50)) {
         ptime = ticks;
         a = trk; b = st; c = rs; d = rm;
         cd_status();
@@ -562,12 +566,8 @@ void idle(void)
 }
 
 /* ---------------- titles and cover of the disc ---------------- */
-static void nmsg(void)
-{
-    static const char *const e[8] = {"", "No network card: offline", "Network: no link", "Network: name not found",
-        "Network: server refused", "Network: no answer", "Stopped", "Network: no address (DHCP)"};
-    msg(e[nerr]);
-}
+void __fastcall__ p_net(u8 r);    /* panel.c */
+static void __fastcall__ nmsg(u8 r) { ov(1); p_net(r); }
 /* looks for the address of the cover, then the cover part is in memory */
 static u8 find(void)
 {
@@ -583,8 +583,8 @@ static void cover(void)
     if (!haveart && !art_load()) {
         if (!have || (!artist[0] && !album[0])) return;
         msg("Looking for the cover...");
-        if (!find()) { nmsg(); return; }
-        if (!art_fetch()) { if (nerr) nmsg(); return; }
+        if (!find()) { nmsg(0); return; }
+        if (!art_fetch()) { if (nerr) nmsg(0); return; }
     }
     msg("Printing the disc...");
     art_print();
@@ -597,12 +597,11 @@ static void lookup(void)
     u8 r;
     msg("Connecting to the network...");
     ov(0); ov(2);
-    if (!net_start()) { nmsg(); return; }
+    if (!net_start()) { nmsg(0); return; }
     sn = 0; ss(cn[ncard]); ss(": looking up titles..."); msg(sb);
     r = info_lookup();
     if (r == 1) { d_track(); d_mode(); msg("Titles found"); }
-    else if (r == 2) msg("Disc not in the database");
-    else nmsg();
+    else nmsg(r);
 }
 /* a disc is there: read it, play it, get its names */
 static void __fastcall__ newdisc(u8 playit)
@@ -702,7 +701,7 @@ static void __fastcall__ jump(signed char n)
 }
 static void __fastcall__ press(u8 b)
 {
-    lgo(0xF0 | b, st); lg3(trk, 0, 0);
+    lgo(0xF0 | b, st); lg3(trk, src, 0);
     choose(b);
     switch (b) {
     case 0: jump(-10); break;
@@ -729,8 +728,8 @@ static void look(u8 first)
 {
     ov(4);
     if (!cd_toc()) return;
-    newdisc(cf.autoplay && !first);
-    discgone = 0;
+    newdisc(cf.autoplay && !first && !lost);
+    discgone = lost = 0;
 }
 
 #ifdef GS

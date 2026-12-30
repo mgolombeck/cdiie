@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # The two user manuals as PDF. Needs weasyprint; pictures: shots.py gs, shots.py 2e
-#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.pdf, ../CDIIGS_User_Manual_v1.0.pdf
+#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.4.pdf, ../CDIIGS_User_Manual_v1.0.4.pdf
 import os,re,sys
 from weasyprint import HTML
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-VER='1.0'; DATE='29 December 2026'
+VER='1.0.4'; DATE='29 December 2026'
 def build(GS):
     P='CD//gs' if GS else 'CD//e'; I='gs_' if GS else '2e_'
     g=lambda a,b='':a if GS else b                       # text for the IIgs / the IIe
@@ -36,8 +36,18 @@ def build(GS):
     h2('Where the sound comes from')
     p('The drive plays the CD by itself, and <b>the sound comes out of the drive</b>: from its headphone socket or its audio output at the back. The computer only tells it what to do. If you hear nothing, look at the drive first, not at the computer.')
     h2('How well it is tested')
-    if GS: p('CD//gs has been tested thoroughly in emulators, including the drive, the SCSI cards and all network cards. When this manual was written there was no report yet from a real Apple IIgs. If you try it on one, please tell us how it went, see page <a class="pg" href="#c-report"></a>. Its sister program CD//e, which shares the parts for the drive and the network, runs on a real Apple IIe.')
-    else: p('CD//e runs on a real enhanced Apple IIe with an Apple II High-Speed SCSI Card, an AppleCD 300 and an Uthernet II. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
+    if GS: p('CD//gs has been tested on a real Apple IIgs with an Apple II High-Speed SCSI Card, an AppleCD 300 and an Uthernet II. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
+    else: p('CD//e has been tested on a real enhanced Apple IIe with an Apple II High-Speed SCSI Card, an AppleCD 300 and an Uthernet II. All other cards and drives named in this manual have so far been tested only in an emulator. If you use one of them, please tell us how it went, see page <a class="pg" href="#c-report"></a>.')
+
+    h1('Quick start')
+    p('If your SCSI card and your drive are already working, this page is all you need. Everything is explained in detail later.')
+    ol('Connect headphones or speakers to the <b>CD-ROM drive</b>, not to the computer.',
+       'Switch on the drive, then the computer, and start it from the %s disk.'%P,
+       'Wait for the player to appear. It finds the SCSI card, the drive and the network card by itself.',
+       'Put in an audio CD. If there is a network card, the names of the titles and the cover appear after a while.',
+       'Press %s. The music plays and the disc turns.'%k('Space'))
+    A(table(['The most important keys',''],[[k('Space'),'Play and pause'],[k('N')+' '+k('P'),'Next and previous title'],[k('T'),'List of all titles'],[k('I'),'Look for names and cover again'],[k('C'),'The cover on the whole screen'],[k('O'),'Settings and network test'],[k('V'),'Drive log, if something goes wrong'],[k('?'),'All keys, and the version of the program'],[k('Q'),'Quit. The music plays on']]))
+    p('No drive at hand? Press %s for a demonstration.'%k('D'))
 
     h1('What you need')
     h2('The computer')
@@ -53,6 +63,7 @@ def build(GS):
     p('The card can be in any slot except 3.'+g(' On the IIgs, set this slot to “Your Card” in the Control Panel (Control-Apple-Esc, Slots).'))
     h2('CD-ROM drive')
     ul('AppleCD SC, AppleCD SC Plus and AppleCD 150','AppleCD 300 and other drives that understand the audio commands of SCSI-2','Up to four drives, on one card or on several. Key %s goes from one to the next'%k('L'))
+    p('Drives do not all understand the same commands for playing. The AppleCD 300 (it calls itself MATSHITA CD-ROM CR-8004), for example, refuses the most common one. %s notices this and uses another command, so you do not have to set anything.'%P)
     h2('For titles and covers: a network card')
     p('This is optional. Without it %s plays just as well, only without names and pictures.'%P)
     A(table(['Card','Notes'],[
@@ -89,6 +100,7 @@ def build(GS):
     A(fig('demo','The demonstration','small'))
 
     h1('The screen')
+    A('<a id="c-screen"></a>')
     xy=[(45,5),(8,17),(92,31),(92,40),(96,46.5),(96,54.5),(96,62.5),(96,70.5),(33 if GS else 30,78 if GS else 75.5),*(((1.8,63),(1.8,71.5)) if GS else ((2.8,62),(5,69.5))),(50,84.5),(2.5,90)]
     A(fig('play','The parts of the screen. With a mouse you can click most of them.','',''.join('<i style="left:%s%%;top:%s%%">%d</i>'%(x,y,j+1) for j,(x,y) in enumerate(xy))))
     A(table(['','What it shows','A click there'],[
@@ -114,7 +126,7 @@ def build(GS):
         ['STOP',k('S'),'Stops the disc'],
         ['EJECT',k('E'),'Opens the drive. If it is empty and can do so, it is loaded']],'btn'))
     A(fig('pause','Paused, with the button PAUSE chosen','small'))
-    p('After a jump the drive needs a moment to find the place. The time on the screen already shows where it is going.')
+    p('After a jump the drive needs a moment to find the place. The time on the screen already shows where it is going. After REW, FF or a click into the bar some drives, among them the AppleCD 300, may make a short pause at the end of that title.')
     h2('Choosing a title directly')
     p('Type its number. If a second digit is possible, %s waits a moment for it: on a CD with 15 titles press %s quickly for title 12, or press %s and wait one and a half seconds for title 1.'%(P,k('1','2'),k('1')))
     p('With the mouse you can also click into the bar to go to any place in the title.')
@@ -129,20 +141,20 @@ def build(GS):
     p('A <b>program</b> is your own selection. Press %s on the titles in the order in which you want to hear them; “Prog 1”, “Prog 2” and so on show the order. Go back and press %s. If you start a title that is not in the program, the program is switched off. It is forgotten when you change the CD.'%(k('P'),k('Space')))
     p('Titles marked “(data)” on mixed CDs contain computer data. They are left out.')
     h2('Changing the CD')
-    p('Press %s, change the CD and close the drive. The new disc is noticed within a few seconds and starts to play, if “Play when a disc is inserted” is on.'%k('E'))
+    p('Press %s, change the CD and close the drive. The new disc is noticed within a few seconds and starts to play, if “Play when a disc is inserted” is on. If you open the drive with its own button and put the <b>same</b> disc back in, press %s to start it.'%(k('E'),k('Space')))
     h2('Leaving the program')
     p('%s ends the program and goes back to ProDOS. <b>The music plays on.</b> Press %s first if you do not want that.'%(k('Q'),k('S')))
 
     h1('Titles and covers')
     h2('How the names are found')
-    p('A normal audio CD does not contain any names. %s calculates a number from the lengths of its titles and asks a title server on the Internet for it. If the first server does not answer, a second one is asked.'%P)
+    p('A normal audio CD does not contain any names. %s calculates a number from the lengths of its titles and asks a title server on the Internet for it. If the first server does not answer or does not know the CD, a second one is asked.'%P)
     p('With the names of the artist and the album it then looks for the cover, first at Deezer. If that finds nothing, an Internet picture search is asked. This finds more, but now and then it shows the wrong picture.')
     h2('The keys')
     A(table(['Key','What it does'],[[k('I'),'Look up the names and the cover again, for example after a network problem'],[k('C'),'Show the cover on the whole screen. It is fetched from the Internet each time. Any key goes back'],[k('A'),'Cover on the disc on or off']]))
     A(pair(fig('cover','%s: the cover on the whole screen'%'C'),fig('plain','%s: the disc without the cover'%'A')))
     h2('Saved on your disk')
     p('Names and the cover for the disc are saved in the folder <code>CDDB</code>. The next time you put in this CD they are there at once, even without a network. Only the large cover needs the network every time.',
-      'If a CD is not in the database, the player shows “Disc not in the database” and plays it without names. Names cannot be typed in.')
+      'If a CD is not in the database, the player shows “Disc … not in the database” with the number of the CD, and plays it without names. Names cannot be typed in.')
     h2('What is sent to the Internet')
     p('Your router\'s Internet address is visible to every server that is asked, as always. Apart from that %s sends only this, without encryption:'%P)
     A(table(['Server','What it gets'],[
@@ -180,10 +192,10 @@ def build(GS):
 
     h1('Mouse and joystick',1)
     h2('Mouse')
-    p(g('The mouse of the IIgs works at once. The pointer appears as soon as you move it.','You need an AppleMouse card, in any slot. The pointer appears by itself.')+' Click a button to press it. The table on page <a class="pg" href="#c5"></a> shows what else can be clicked.','In the track list and the settings the first click chooses a line, the second one plays the title or changes the setting. A click on the line at the bottom goes back.')
+    p(g('The mouse of the IIgs works at once. The pointer appears as soon as you move it.','You need an AppleMouse card, in any slot. The pointer appears by itself.')+' Click a button to press it. The table on page <a class="pg" href="#c-screen"></a> shows what else can be clicked.','In the track list and the settings the first click chooses a line, the second one plays the title or changes the setting. A click on the line at the bottom goes back.')
     h2('Joystick')
     A(table(['Joystick','Player','Lists'],[['Left, right','Choose a button','Change, or turn the page'],['Up, down','Title before, next title','Choose a line'],['Button 0','Press the chosen button','Same as '+k('Return')],['Button 1','Play or pause','Back']]))
-    p('The joystick is used once it has been in the middle position. If the buttons move by themselves, turn the two trim controls until it is centred.')
+    p('The joystick is switched on when it has stood still in the middle for two seconds. Do not touch it when you start the program. If the buttons move by themselves, turn the two trim controls until it is centred.')
 
     h1('Files and disk space',1)
     F=[['PRODOS','The operating system. Only on the start-up disk'],['CD.SYSTEM','Starts the program'],['CD','The program']]
@@ -191,7 +203,10 @@ def build(GS):
     F+=[['CD.PANEL, CD.NET, CD.TITLE, CD.COVER, CD.FIND','Parts of the program: lists and settings, network, titles, cover'],['CD.CONF','Your settings. It is made when you leave the settings for the first time'],['CDDB','Folder for names and covers. <code>T</code> and a number: names, <code>%s</code> and a number: cover'%g('G','C')]]
     A(table(['File','What it is for'],[['<code>%s</code>'%a.replace(', ','</code>, <code>'),b] for a,b in F]))
     p('A typical CD with names and cover needs about %s on the disk. '%g('8.5K','6K')+g('An 800K disk has room for about 70 CDs.','The 140K disk has room for about five CDs, the 800K disk for about 100. If you have many CDs, use the 800K disk or a hard disk.')+' When the disk is full, nothing is damaged: the program simply does not save any more and asks the Internet again the next time.')
-    p('To make room, delete files in the folder <code>CDDB</code>, but keep the folder itself. To take your collection along, copy the folder.')
+    p('To make room, delete files in the folder <code>CDDB</code>, but keep the folder itself.')
+    h2('Updating to a new version')
+    p('With a floppy disk or a disk image, use the new image. To keep your saved names and settings, copy the files in the folder <code>CDDB</code> and the file <code>CD.CONF</code> from the old disk to the new one.',
+      'On a hard disk, replace <b>all</b> files <b>except</b> <code>CD.CONF</code> and the folder <code>CDDB</code>. Parts of different versions do not fit each other. Then press %s in the player: the version is at the top right.'%k('?'))
 
     h1('If something does not work')
     h2('Messages')
@@ -208,7 +223,8 @@ def build(GS):
         ['Network: no address (DHCP)','The router did not give an address. Is the cable plugged in? Is DHCP on in the router?'],
         ['Network: name not found','The Internet connection or the name server of the router does not work'],
         ['Network: server refused<br>Network: no answer','The server is not available. Try again later with %s'%k('I')],
-        ['Disc not in the database','Nobody has entered this CD yet. It plays, but without names'],
+        ['Disc … not in the database','Neither title server knows this CD. It plays, but without names'],
+        ['Title servers do not answer: 403, 503','The two servers were reached but refused, or sent nothing useful. This says nothing about the CD. The numbers are their answers, 000 means none. Try again later with %s'%k('I')],
         ['No cover. Deezer: …, search: …','Both searches failed. The words or numbers say what the servers answered: “nothing” is no result, “no answer” a network problem, a number such as 403 or 404 a refusal. Try again with %s'%k('I')]]+
         ([] if GS else [['Insert the CD//e disk, press a key','Put the program disk back into the drive from which you started it']])+
         ([['CD//gs needs an Apple IIgs with 512K free memory','Other programs or a large RAM disk use the memory. Make the RAM disk smaller in the Control Panel and restart']] if GS else []),'wide'))
@@ -217,16 +233,35 @@ def build(GS):
     A(table(['What happens','What to do'],[
         ['The time runs, but there is no sound','The sound comes from the drive. Connect headphones or speakers there and turn up its volume control'],
         ['The names or the cover are wrong','Different CDs can have the same number, and the picture search can make mistakes. The names cannot be changed. %s switches off the cover'%k('A')],
-        ['The music stops in the middle','Some drives stop at the end of a title or at a scratch. The player then goes on by itself. If it does not, take a photo of the drive log'],
+        ['The music stops or starts again after 3 minutes and 38 seconds','You are using a version before 1.0.3 with an AppleCD 300. Update the program'],
+        ['The names come on one Apple but not on another','Each disk has its own folder <code>CDDB</code>. One computer may show names that it saved earlier, while the other has to ask the server. Press %s, or copy the files from <code>CDDB</code>%s'%(k('I'),g('. The covers of the IIe version cannot be used, the names can','. The covers of the IIgs version cannot be used, the names can'))],
+        ['The music stops in the middle','Some drives stop at the end of a title or at a scratch. The player waits about eight seconds and then goes on by itself. If it does not, take a photo of the drive log'],
         ['The buttons move by themselves','The joystick is not centred, see “Joystick”']]+([] if GS else [['Coloured edges on the letters','This is normal for double hi-res graphics on a colour monitor']]),'wide'))
     h2('The drive log')
     p('%s shows the last things that were sent to the drive, and what it answered; the newest is at the bottom. The number on the left says how many seconds ago it was.'%k('V'))
     A(fig('log','The drive log after NEXT: the key, the commands, and then the drive at its new place','mid'))
-    p('You do not have to understand it. But if the drive does something strange, press %s at once and take a photo of the screen. It shows a programmer what went wrong.'%k('V'))
+    A(table(['In the log','What it means'],[
+        ['KEY, MOUSE, JOYSTICK','You pressed a button, and with what. If JOYSTICK appears although you did not touch it, the joystick is not centred'],
+        ['is playing title 3 at 01:20','The drive is playing, with title and time'],
+        ['is stopped code 13','The drive has stopped: 13 at the end of what it was told to play, 14 after an error, 15 nothing is being played'],
+        ['$47 PLAY, $48 PLAY TITLE, $45, $A5','Commands to play'],
+        ['$43 CONTENTS','The table of contents is read'],
+        ['ok','The drive did it'],
+        ['REFUSED','The drive does not know the command or cannot do it now. The three numbers say why. One <code>$47 PLAY 05 24 00 REFUSED</code> followed by <code>$48 PLAY TITLE … ok</code> is <b>normal</b> with an AppleCD 300'],
+        ['NO ANSWER','Nothing answered. This is normal at the start, when all SCSI numbers are tried']],'wide'))
+    p('But if the drive does something strange, press %s at once and take a photo of the screen. It shows a programmer what went wrong.'%k('V'))
     h2('Reporting a problem')
     A('<a id="c-report"></a>')
     p('Reports are welcome on the GitHub page of the project, under “Issues”. Please tell us:')
     ul('the version, it is at the top right of the help screen (%s)'%k('?'),g('ROM version, memory and accelerator of your IIgs','which Apple IIe and which accelerator, if you have one'),'SCSI card and drive; the name of the drive is above the bar','network card','the exact words of the message, and a photo of the drive log')
+
+    h1('What has changed',1)
+    A(table(['Version','Changes'],[
+        ['1.0.4','The second title server is asked whenever the first one does not deliver. A CD that is not known and a server that does not answer now have different messages'],
+        ['1.0.3','AppleCD 300: the music no longer stops after 3 minutes and 38 seconds'],
+        ['1.0.2','While a CD is playing, the player only watches the drive. The joystick counts only after two quiet seconds. The drive log shows how a button was pressed'],
+        ['1.0.1','Scratches and short errors no longer make the player think that the CD has been changed'],
+        ['1.0','First release']],'num'))
 
     h1('Using an emulator',1)
     p('Most emulators have no CD-ROM drive with sound. You can still look at the program with the demonstration, key %s.'%k('D'))

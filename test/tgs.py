@@ -76,7 +76,7 @@ Tabu.n=0; m,cd,sc,n=boot('modem'); check(m.b('ncard')==4 and m.b('ac_scc')==2 an
 def p(m): c=bytearray(m.ram[0][m.sym('cf')+i] for i in range(99)); c[4]=4; c[5]=1; c[6]=1; m.fs['CD.CONF']=bytes(c)
 m,cd,sc,n=boot('drucker',prep=p); check(m.b('ac_scc')==1 and m.b('printed')==1 and m.sccm.baud()==19200,'Druckeranschluss gewaehlt, 19200 Baud')
 # Joystick
-m,cd,sc,n=boot(None,False); m.joy(1400,1400); m.run(.5); m.joy(b=0); m.run(.3); m.joy(); m.run(2); check(cd.state=='play','Joystick: Knopf 0 drueckt PLAY')
+m,cd,sc,n=boot(None,False); m.joy(1400,1400); m.run(4); m.joy(b=0); m.run(.3); m.joy(); m.run(2); check(cd.state=='play','Joystick: Knopf 0 drueckt PLAY')
 for i in(0,1): m.joy(2800,1400); m.run(.12); m.joy(1400,1400); m.run(.3)
 m.joy(b=0); m.run(.2); m.joy(); m.run(2); check(m.b('trk')==2,'zweimal rechts, Knopf 0: NEXT'); m.joy(b=1); m.run(.2); m.joy(); m.run(1); check(cd.state=='pause' and reg(m,'c036')==0x80,'Knopf 1: Pause, danach wieder schneller Takt')
 done()

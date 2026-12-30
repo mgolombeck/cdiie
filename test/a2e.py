@@ -59,7 +59,7 @@ class CD:
             if op==0x42:
                 au={'play':0x11,'pause':0x12,'end':0x13,'idle':0x15}[s.state]
                 if s.state=='end': s.state='idle'
-                return 0,bytes([0,au,0,12,1,0x10,t,1,0,*msf(p),0,*msf(p-s.start(t))])[:c[8]]
+                return 0,bytes([0,au,0,12,1,0x10,t,1,0,*msf(p),0,*msf(abs(p-s.start(t)))])[:c[8]]
             if op==0x47:
                 if s.no47: return s.err(5,0x20)
                 a=(c[3]*60+c[4])*75+c[5]; b=(c[6]*60+c[7])*75+c[8]
@@ -145,7 +145,7 @@ class SCSI:
     def step(s):
         s.req=1
         if s.phase=='cmd':
-            if len(s.c)<(6 if s.c[0]<0x20 else 10): return
+            if len(s.c)<(6 if s.c[0]<0x20 else 12 if 0xA0<=s.c[0]<0xC0 else 10): return
             s.stat,d=s.d[s.tgt].cmd(s.c); s.q=list(d); s.phase='in' if s.q else 'st'
             if not s.q: s.q=[s.stat]
         elif s.phase=='in':

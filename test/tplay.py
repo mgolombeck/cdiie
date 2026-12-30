@@ -40,7 +40,7 @@ for apple in (False,True):
 m,cd,sc=boot(data=(1,)); cd.no47=True; m.type(' '); m.run(3)
 check(cd.state=='play' and m.b('trk')==2,'Datentitel uebersprungen, PLAY AUDIO(10) als Ersatz')
 # von Hand entnommen waehrend der Wiedergabe
-cd.disc=False; cd.state='idle'; m.run(3); check(m.b('disc')==0,'CD entnommen erkannt')
+cd.disc=False; cd.state='idle'; m.run(5); check(m.b('disc')==0,'CD entnommen erkannt')
 # 99 Titel
 tr=[150+i*3000 for i in range(99)]; m,cd,sc=boot(tr=tr,end=150+99*3000); check(m.b('t1')==99 and m.b('tm',99)*4500+m.b('ts',99)*75+m.b('tf',99)==tr[98],'99 Titel (SCSI-2)')
 m,cd,sc=boot(apple=True,tr=tr,end=150+99*3000); check(m.b('t1')==99 and m.b('tm',99)*4500+m.b('ts',99)*75+m.b('tf',99)==tr[98],'99 Titel (Apple)')

@@ -1,8 +1,8 @@
-CD//gs  -  audio CD player for the Apple IIgs, super hi-res  Version 1.0, 29 Dec 2026
+CD//gs  -  audio CD player for the Apple IIgs, super hi-res  Version 1.0.4, 29 Dec 2026
 ==================================================================================
 Screen design: Daniel (8 Bit Shack). Engine: from GS/OS95 and CD//e.
 License: GPL v3 (ProDOS and the fonts belong to their owners).
-The complete manual: CDIIGS_User_Manual_v1.0.pdf
+The complete manual: CDIIGS_User_Manual_v1.0.4.pdf
 
 NEEDS
   Apple IIgs (ROM 01 or 03) with three free banks of memory: 512K free are enough
@@ -28,6 +28,20 @@ DIFFERENCES TO CD//e
 
 KEYS, JOYSTICK, NETWORK, COVERS
   Press ? for the keys. Everything else is in the manual.
+
+UPDATING
+  On a hard disk replace ALL files except CD.CONF (settings) and the folder CDDB
+  (saved titles and covers). The help (?) shows the version at the top right.
+
+GOOD TO KNOW
+  "Disc ... not in the database": neither title server knows this CD.
+  "Title servers do not answer: 403, 503": they refused; press I later to try again.
+  Drive log (V): with an AppleCD 300 one "$47 PLAY 05 24 00 REFUSED", followed by
+  "$48 PLAY TITLE", is normal. The player then uses the command the drive knows.
+
+TESTED ON REAL HARDWARE
+  High-Speed SCSI Card, AppleCD 300 and Uthernet II. Everything else has run in an
+  emulator only, so reports are very welcome.
 
 PLEASE REPORT
   ROM version, memory, SCSI card, drive, accelerator, and the exact text above the bar.

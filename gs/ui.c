@@ -63,7 +63,7 @@ void __fastcall__ stime(u16 s) { u8 m = s / 60; if (m > 99) sc('1'); s2(m % 100)
 
 u8 scr;                         /* 0 player, 1 a panel, 2 the big cover */
 static u8 frame; static u16 ftime, ptime, mtime;
-static char mtext[48];
+char mtext[48];
 static u8 mshown;
 static u8 sel = 2;
 static u8 barx;                 /* bytes of the bar that are full */

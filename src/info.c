@@ -9,8 +9,13 @@
 
 #pragma bss-name (push, "LOWBSS")
 char titles[99][TL];
-#pragma bss-name (pop)
+#ifndef GS                      /* (no room there on the IIgs) */
 char artist[41], album[41], genre[24];
+#endif
+#pragma bss-name (pop)
+#ifdef GS
+char artist[41], album[41], genre[24];
+#endif
 u8 have, haveart, printed;
 u8 discid[4];
 char hexid[9];
@@ -32,6 +37,21 @@ u8 body(void)
         else if (c != 13) n = 1;
     }
     return 0;
+}
+u8 __fastcall__ query(const char *srv); u8 __fastcall__ readt(const char *srv);
+/* titles from the Internet: 0 failed (nerr), 1 found, 2 not known there. The second server
+   is asked whenever the first one has not delivered. hst, dzs: what they said */
+u8 info_lookup(void)
+{
+    const char *srv; u8 k, r = 0, q;
+    for (k = 0; k < 2 && !nabort; ++k) {
+        nerr = 0; dzs = hst; hst = 0;
+        srv = k ? "gnudb.gnudb.org" : cf.server;
+        q = query(srv);
+        if (q == 2) r = 2;
+        else if (q && readt(srv)) return 1;
+    }
+    return nabort ? 0 : r;
 }
 void __fastcall__ head2(const char *host)
 {

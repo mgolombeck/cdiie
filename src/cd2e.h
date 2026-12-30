@@ -70,6 +70,7 @@ extern u8 am, as, af;       /* place on the disc */
 extern char dname[41];
 extern u8 cd_err, sense[18];
 u8 cd_scan(void); void cd_select(u8 d);
+extern u8 seek, lost, quiet;
 u8 cd_toc(void); void cd_status(void);
 u8 __fastcall__ cd_play(u8 t, u8 single);
 void cd_pause(void); void cd_stop(void); void cd_eject(void);
@@ -79,7 +80,11 @@ u8 __fastcall__ isdata(u8 t);
 u16 __fastcall__ tsec(u8 t);
 u32 __fastcall__ tfrm(u8 t);
 extern u8 demo, one;
+#ifdef GS
+#define LGN 18
+#else
 #define LGN 13
+#endif
 extern u8 lgop[LGN], lgr[LGN], lgx[LGN], lgy[LGN], lgz[LGN], lgp; extern u16 lgti[LGN];
 void __fastcall__ lgo(u8 op, u8 r); void __fastcall__ lg3(u8 a, u8 b, u8 c);
 
@@ -94,6 +99,7 @@ extern u8 nerr, ncard, nabort;
 #define NE_TIME 5
 #define NE_ABRT 6
 #define NE_DHCP 7
+#define NE_SRV 8                /* a server answered, but not as it should */
 u8 net_start(void);
 u8 __fastcall__ net_open(const char *host);
 void __fastcall__ hc(u8 c); void __fastcall__ hs(const char *s);

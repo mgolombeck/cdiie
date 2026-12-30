@@ -6,6 +6,7 @@ extern const char hexd[];
 extern u8 tabok;
 void __fastcall__ fname(u8 c);
 u8 body(void);
+extern u16 hst;
 void __fastcall__ head2(const char *host);
 void __fastcall__ xaux(u16 a, u16 n, u8 dir);
 
@@ -96,7 +97,7 @@ static void __fastcall__ addt(char *d, const char *s, u8 max)
     }
     d[n] = 0;
 }
-static u8 __fastcall__ query(const char *srv)
+u8 __fastcall__ query(const char *srv)
 {
     u8 t, i; char *p, *q;
     if (!net_open(srv)) return 0;
@@ -116,15 +117,22 @@ static u8 __fastcall__ query(const char *srv)
             qid[i] = 0;
         }
     }
-    i = !nerr;
+    i = nerr;
     net_close();
-    return i ? (cat[0] ? 1 : 2) : 0;
+    if (i) return 0;
+    if (cat[0]) return 1;
+    if (hst == 200 && !strncmp(ln, "202", 3)) return 2;
+    nerr = NE_SRV;              /* refused, empty or nonsense: that says nothing about the disc */
+    return 0;
 }
-static u8 __fastcall__ readt(const char *srv)
+u8 __fastcall__ readt(const char *srv)
 {
     static char dt[84];
     char *p; u8 n;
+    have = 0;
     if (!net_open(srv)) return 0;
+    artist[0] = album[0] = genre[0] = 0;
+    memset(titles, 0, sizeof titles);
     hs("GET /~cddb/cddb.cgi?cmd=cddb+read+"); hs(cat); hc('+'); hs(qid);
     hello(srv);
     dt[0] = 0;
@@ -144,25 +152,7 @@ static u8 __fastcall__ readt(const char *srv)
         addt(artist, dt, 40);
     }
     net_close();
+    if (have) info_save();
+    else if (!nerr) nerr = NE_SRV;
     return have;
 }
-/* titles from the Internet: 0 failed (nerr), 1 found, 2 not known there */
-u8 info_lookup(void)
-{
-    static const char *srv; u8 k, r = 0;
-    if (!net_start()) return 0;
-    for (k = 0; k < 2; ++k) {
-        nerr = 0;
-        srv = k ? "gnudb.gnudb.org" : cf.server;
-        r = query(srv);
-        if (r || nabort) break;
-    }
-    if (r == 1) {
-        artist[0] = album[0] = genre[0] = 0;
-        memset(titles, 0, sizeof titles);
-        r = readt(srv);
-        if (r && !demo) info_save();
-    }
-    return r;
-}
-

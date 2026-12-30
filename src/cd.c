@@ -9,12 +9,21 @@
 #pragma bss-name (push, "LOWBSS")
 u8 tm[NTMAX+1], ts[NTMAX+1], tf[NTMAX+1], tc[NTMAX+1];
 static u8 cb[252];              /* answers of the drive */
+#ifndef GS
+char dname[41];
+u8 lgop[LGN], lgr[LGN], lgx[LGN], lgy[LGN], lgz[LGN], lgp; u16 lgti[LGN];
+#endif
 #pragma bss-name (pop)
 u8 t0, t1, trk, st, disc, ended, mode, ndrv, drv;
 u8 rm, rs, am, as, af;
 u8 cd_err, sense[18];
 u8 demo;
+#ifdef GS
 char dname[41];
+u8 lgop[LGN], lgr[LGN], lgx[LGN], lgy[LGN], lgz[LGN], lgp; u16 lgti[LGN];
+#endif
+static u16 sig;                 /* the disc that was there last */
+static u8 plm;                  /* PLAY: 0 MSF, 1 it refuses that, 2 and $A5, too */
 static u8 dslot[4], did[4], down[4], dhs[4];
 static u8 stopped;              /* the motor was stopped */
 u8 one;                         /* only this title is to be played */
@@ -24,7 +33,6 @@ static u8 rfl[9], rfb[60];      /* RamFAST: parameter list; command and sense da
 static void cz(void) { memset(sc_cdb, 0, 12); }
 /* the last commands and answers, for the panel "drive log" (key V):
    time, what, result, three bytes */
-u8 lgop[LGN], lgr[LGN], lgx[LGN], lgy[LGN], lgz[LGN], lgp; u16 lgti[LGN];
 static u8 lga, lgt;
 void __fastcall__ lgo(u8 op, u8 r)
 {
@@ -61,7 +69,7 @@ static u8 __fastcall__ go(u8 op, u16 max)
     sc_cdb[0] = op;
     memcpy(save, sc_cdb, 12);
     for (k = 0; k < 4; ++k) {
-        sc_len = op < 0x20 ? 6 : 10;
+        sc_len = op < 0x20 ? 6 : op == 0xA5 ? 12 : 10;
         sc_buf = (u16)cb; sc_max = max;
         r = sc_hs == 3 ? rf_cmd() : scsi_cmd();
         if (r != 1) break;
@@ -80,14 +88,16 @@ static u8 __fastcall__ go(u8 op, u16 max)
         }
         memcpy(sc_cdb, save, 12);
     }
-    if (r || (op != 0x42 && op != 0xCC && op != 0xC2)) {
+    if ((r && (lgop[lgp] != op || lgr[lgp] != r)) || (op != 0x42 && op != 0xCC && op != 0xC2)) {
         lgo(op, r);
         if (r == 1) lg3(sense[2], sense[12], sense[13]);
         else { k = op == 0x47 ? 3 : op == 0xC8 ? 5 : 2; lg3(save[k], save[k + 1], save[k + 2]); }
     }
     return cd_err = r;
 }
-static u8 __fastcall__ go0(u8 op) { cz(); return go(op, 0); }
+static u8 __fastcall__ gon(u8 op) { return go(op, 0); }        /* no answer expected */
+static u8 __fastcall__ go0(u8 op) { cz(); return gon(op); }
+static void spin(void) { cz(); sc_cdb[4] = 1; gon(0x1B); }
 static u8 __fastcall__ bin(u8 b) { return (b >> 4) * 10 + (b & 15); }
 static u8 __fastcall__ bcd(u8 b) { u8 h = 0; while (b >= 10) { b -= 10; h += 16; } return h | b; }
 
@@ -137,7 +147,7 @@ u32 __fastcall__ tfrm(u8 t) { return tsec(t) * 75UL + tf[t]; }
 void cd_select(u8 d)
 {
     u8 i, n = 0, c;
-    drv = d; disc = mode = 0; st = ST_STOP; stopped = 0;
+    drv = d; disc = mode = plm = 0; st = ST_STOP; stopped = 0;
     if (demo) { strcpy(dname, "DEMO - NO CD-ROM DRIVE"); return; }
     dname[0] = 0;
     if (!ndrv) return;          /* (slot 0 would be the language card) */
@@ -158,11 +168,11 @@ void cd_eject(void)
 {
     if (demo) { disc = !disc; if (disc) { ov(4); cd_toc(); } st = ST_STOP; dmp = 0; return; }
     if (!ndrv) return;
-    cz(); go(0x1E, 0);          /* nobody holds the disc */
+    cz(); gon(0x1E);          /* nobody holds the disc */
     cz();
-    if (mode == 1) go(0xC0, 0);
-    else { sc_cdb[4] = disc || mode == 2 ? 2 : 3; if (go(0x1B, 0) && !mode) { cz(); go(0xC0, 0); } }
-    disc = 0; st = ST_STOP; stopped = 0; ended = 0; rm = rs = 0;
+    if (mode == 1) gon(0xC0);
+    else { sc_cdb[4] = disc || mode == 2 ? 2 : 3; if (gon(0x1B) && !mode) { cz(); gon(0xC0); } }
+    disc = lost = 0; sig = 0; st = ST_STOP; stopped = 0; ended = 0; rm = rs = 0;
     if (mode == 2) mode = 0;
 }
 static u8 toc2(void)
@@ -211,7 +221,7 @@ static const u16 dsec[10] = {2,250,488,790,1021,1480,1777,2391,2960,4468};
 /* table of contents. 0 = no disc */
 u8 cd_toc(void)
 {
-    u8 i;
+    u8 i; u16 s;
     if (demo) {
         t0 = 1; t1 = 9;
         for (i = 0; i < 10; ++i) { tm[i + 1] = dsec[i] / 60; ts[i + 1] = dsec[i] % 60; tf[i + 1] = tc[i + 1] = 0; }
@@ -230,6 +240,9 @@ u8 cd_toc(void)
         mode = 1;
     }
     if (trk < t0 || trk > t1) trk = t0;
+    /* the same disc as before: perhaps it was never out, so it does not start by itself */
+    s = tsec(t1 + 1) * 4 + tf[t1 + 1] + t1;
+    lost |= s == sig; sig = s;
     return disc = 1;
 }
 
@@ -240,13 +253,31 @@ u8 cd_toc(void)
    long (wait): asked too early, some stop where the laser just is and play from
    there. Then it must say that it is at the new place (tgt, seconds). If it plays
    somewhere else, it is sent there again, each time in another way (way). */
-static u8 seek, bad, quiet, way, sm_, ss_, sf_; static u16 seekt, tgt, sd, wait_;
+static u8 part;                 /* it was told to play only a part: go on at once */
+u8 seek, lost, quiet; static u8 bad, back, way, sm_, ss_, sf_; static u16 seekt, tgt, sd, wait_, last, qd;
 static u8 from1(void);
 static u8 more(void);
+/* the title at whose beginning it has to stop */
+static u8 upto(void) { u8 e = trk + 1; if (!one) while (e <= t1 && !isdata(e)) ++e; return e; }
+static u16 at_;
+/* is it at the place where it was told to stop? at_ = where it is */
+static u8 finish(void)
+{
+    u16 e = tsec(upto());
+    at_ = am * 60U + as;
+    if (qd > at_ && qd < e + 3) at_ = qd;       /* (where it says it has stopped) */
+    return at_ + 4 >= e;
+}
+/* A running disc is never touched because of a doubtful answer: at a scratch or
+   between two titles a drive may refuse the question or say "not playing" for a
+   while, and the music goes on. Like GS/OS95 the player only watches a disc that
+   plays. It has stopped when it says so for about eight seconds and its place does
+   not move (at the end twice, in a program four times). The disc is out when the drive says "no medium" three times.
+   lost = no sensible answer for a long time: nothing starts by itself then. */
 /* what the drive is doing: st, trk, rm:rs, am:as:af. ended = it stopped by itself */
 void cd_status(void)
 {
-    u8 was = st, x, t; u8 *p, *q; u16 d, w; static u8 end;
+    u8 was = st, x, t; u8 *p, *q; u16 d, w;
     if (!disc) return;
     if (demo) {
         if (st == ST_PLAY) {
@@ -264,7 +295,8 @@ void cd_status(void)
     w = ticks - seekt;
     if (seek && w < wait_) return;
     if (stopped) {              /* motor off: only look whether the disc is still there */
-        if (go0(0) && (sense[12] == 0x3A || sense[12] == 0x28 || sense[12] == 0xB0)) goto gone;
+        if (go0(0)) goto err;
+        bad = 0;
         return;
     }
     cz();
@@ -278,6 +310,8 @@ void cd_status(void)
         sc_cdb[8] = 6;
         if (go(0xCC, 6)) goto err;
         x = (cb[0] == 0 || cb[0] == 2) ? ST_PLAY : cb[0] == 1 ? ST_PAUSE : ST_STOP;
+        t = 0; p = q = cb + 3;                  /* stopped: only the place on the disc */
+        cb[3] = bin(cb[3]); cb[4] = bin(cb[4]);
         if (x) {
             cz(); sc_cdb[8] = 9;
             if (go(0xC2, 9)) goto err;
@@ -287,16 +321,15 @@ void cd_status(void)
         }
     }
     bad = 0;
-    end = cb[mode == 2 ? 1 : 0] != (mode == 2 ? 0x13 : 3);
     d = p[0] * 60U + p[1];
     if (lga != x || lgt != t || (seek && x)) { lga = x; lgt = t; lgo(0x42, x); if (x) lg3(t, p[0], p[1]); else lg3(cb[mode == 2], am, as); }
     if (seek) {
         if (!x && cb[mode == 2] == (mode == 2 ? 0x14 : 4)) ;    /* cannot be read there: more() */
-        else if (x != st || t != trk || d + 1 < tgt || d > tgt + 3 + w / 50) {
+        else if (x != st || d + 1 < tgt || d > tgt + 3 + w / 50) {
             if (st == ST_PLAY && way < 5) {
                 if (sd == 0xFFFF) sd = d;
                 /* it plays on, but not there; or it does not play at all */
-                if (x == ST_PLAY ? d != sd && (d + 5 < tgt || d > tgt) && d - sd < 60 : w > (x ? 120 : 480)) {
+                if (x == ST_PLAY ? d != sd && (d + 5 < tgt || (back && d > tgt)) && d - sd < 60 : w > (x ? 120 : 480)) {
                     ++way; from1();
                     return;
                 }
@@ -305,13 +338,15 @@ void cd_status(void)
         }
         seek = 0;
     }
-    /* a single "not playing" is no end, unless the drive says it has finished */
-    if (!x && was == ST_PLAY && end && ++quiet < 4) return;
+    if (!x && was == ST_PLAY) {
+        if (d != qd) { qd = d; quiet = 0; }
+        if (++quiet < (finish() || part ? 2 : one ? 4 : 20)) return;
+    }
     quiet = 0;
     st = x;
     if (x) {
         if (t >= t0 && t <= t1) trk = t;
-        am = p[0]; as = p[1]; af = p[2]; rm = q[0]; rs = q[1];
+        last = d; am = p[0]; as = p[1]; af = p[2]; rm = q[0]; rs = q[1];
     } else {
         rm = rs = 0;
         if (was == ST_PLAY && !more()) { ended = 1; if (!one) trk = t0; }
@@ -319,64 +354,91 @@ void cd_status(void)
     return;
 err:
     x = sense[12];
-    if (seek && ticks - seekt < 600 && (cd_err != 1 || x != 0x3A)) return;
-    if ((cd_err != 1 || (x != 0x3A && x != 0x28 && x != 0xB0)) && ++bad < 12) return;
-gone:
+    lost = cd_err != 1 || (x != 0x3A && x != 0xB0);
+    if (++bad < (lost ? 100 : 3)) return;
     disc = bad = seek = 0; st = ST_STOP; rm = rs = 0;
 }
 
 /* from m:s:f on; to the end of title trk (one) or to the next data title or the end */
 static u32 a_, b_;
+#ifdef GS
+#pragma code-name (push, "LC")          /* (there is room) */
+#endif
 static void lba(void) { u8 *p = (u8 *)&a_; cz(); sc_cdb[2] = p[3]; sc_cdb[3] = p[2]; sc_cdb[4] = p[1]; sc_cdb[5] = p[0]; }
 static u8 from1(void)
 {
-    u8 e = trk + 1, r;
-    seek = 1; seekt = ticks; sd = 0xFFFF; wait_ = way < 3 ? 60 << way : 240;
-    if (stopped) { cz(); sc_cdb[4] = 1; go(0x1B, 0); stopped = 0; }
-    if (!one) while (e <= t1 && !isdata(e)) ++e;
+    u8 e = upto(), r, k;
+    seek = 1; seekt = ticks; sd = 0xFFFF; wait_ = way < 3 ? 60 << way : way < 6 ? 240 : 60;
+    part = 0;
+    if (stopped) { spin(); stopped = 0; }
     if (mode == 2) {
         a_ = tgt * 75UL + sf_ - 150;
-        if (way) go0(0);
-        if (st == ST_PLAY || way) go0(0x4B);        /* PAUSE: not out of the running play */
-        if (way == 2 && sf_ == tf[trk] && tgt == tsec(trk)) {
-            cz();                                               /* PLAY AUDIO TRACK/INDEX */
-            sc_cdb[4] = trk; sc_cdb[5] = 1; sc_cdb[7] = e - 1; sc_cdb[8] = 99;
-            if (!go(0x48, 0)) return 1;
-        }
+        if (way < 6) {
+            if (way) go0(0);
+            if (st == ST_PLAY || way) go0(0x4B);
+        }                       /* PAUSE: not out of the running play */
         if (way == 3 || way == 5) {                             /* SEEK ends a play, too */
             lba();
-            go(0x2B, 0);
+            gon(0x2B);
         }
-        if (way == 4) { go0(0x1B); cz(); sc_cdb[4] = 1; go(0x1B, 0); }
-        cz();
-        sc_cdb[3] = sm_; sc_cdb[4] = ss_; sc_cdb[5] = sf_;
-        sc_cdb[6] = tm[e]; sc_cdb[7] = ts[e]; sc_cdb[8] = tf[e];
-        r = go(0x47, 0);        /* PLAY AUDIO MSF */
-        if (r == 1) {           /* not known: PLAY AUDIO with block numbers */
+        if (way == 4) { go0(0x1B); spin(); }
+        k = sf_ == tf[trk] && tgt == tsec(trk);     /* from the beginning of a title? */
+        if (!plm && !(way == 2 && k)) {             /* PLAY AUDIO MSF */
+            cz();
+            sc_cdb[3] = sm_; sc_cdb[4] = ss_; sc_cdb[5] = sf_;
+            sc_cdb[6] = tm[e]; sc_cdb[7] = ts[e]; sc_cdb[8] = tf[e];
+            r = gon(0x47);
+            if (r != 1 || (sense[12] && sense[12] != 0x20 && sense[12] != 0x24)) goto done;
+            plm = 1;
+        }
+        /* The CR-8004 of the AppleCD 300 refuses that. From the beginning of a title:
+           PLAY AUDIO TRACK/INDEX, as GS/OS95 does */
+        if (k) {
+            cz();
+            sc_cdb[4] = trk; sc_cdb[5] = 1; sc_cdb[7] = e - 1; sc_cdb[8] = 99;
+            r = gon(0x48);
+            if (r != 1) goto done;
+        }
+        /* from anywhere else: PLAY AUDIO with block numbers, 12 bytes, or 10. With the short one
+           that drive plays 16384 blocks (218 s) and no more, so only to the end of the title */
+        if (plm == 1) {
             b_ = tfrm(e) - 150 - a_;
-            if (b_ > 0xFFFF) b_ = 0xFFFF;
             lba();
-            sc_cdb[7] = (u16)b_ >> 8; sc_cdb[8] = b_;
-            r = go(0x45, 0);
+            sc_cdb[7] = (u8)(b_ >> 16); sc_cdb[8] = (u16)b_ >> 8; sc_cdb[9] = (u8)b_;
+            r = gon(0xA5);
+            if (r != 1) goto done;
+            plm = 2;
         }
+        b_ = tfrm(trk + 1) - 150 - a_;
+        if (b_ > 16383) b_ = 16383;
+        lba();
+        sc_cdb[7] = (u16)b_ >> 8; sc_cdb[8] = (u8)b_;
+        r = gon(0x45);
+        part = 1;
     } else {
-        if (way > 1) go0(0xCB);                     /* STOP at once */
+        if (way > 1 && way < 6) go0(0xCB);                     /* STOP at once */
         cz();                   /* where to stop, then search and play, stereo */
         sc_cdb[5] = bcd(tm[e]); sc_cdb[6] = bcd(ts[e]); sc_cdb[7] = bcd(tf[e]); sc_cdb[9] = 0x40;
-        go(0xCB, 0);
+        gon(0xCB);
         cz();
         sc_cdb[1] = 0x19;
         sc_cdb[5] = bcd(sm_); sc_cdb[6] = bcd(ss_); sc_cdb[7] = bcd(sf_); sc_cdb[9] = 0x40;
-        r = go(0xC8, 0);
+        r = gon(0xC8);
     }
+done:
     seekt = ticks;
     return !r;
 }
+#ifdef GS
+#pragma code-name (pop)
+#endif
 void peek(void);
 static u8 __fastcall__ from(u8 m, u8 s, u8 f)
 {
     u8 k, w;
     sm_ = m; ss_ = s; sf_ = f; tgt = m * 60U + s; way = 0;
+    back = last > tgt;
+    if (st != ST_PLAY) way = 6;                 /* started, not jumped: no second thoughts */
     for (k = 0; k < 8; ++k) {
         if (from1()) {
             st = ST_PLAY; ended = bad = quiet = 0;
@@ -407,8 +469,8 @@ void cd_pause(void)
     if (!st) return;
     if (!demo) {
         cz();
-        if (mode == 2) { sc_cdb[8] = !on; if (go(0x4B, 0)) return; }
-        else { sc_cdb[1] = on ? 0x10 : 0; if (go(0xCA, 0)) return; }
+        if (mode == 2) { sc_cdb[8] = !on; if (gon(0x4B)) return; }
+        else { sc_cdb[1] = on ? 0x10 : 0; if (gon(0xCA)) return; }
     }
     dm0 = ticks;
     st = on ? ST_PAUSE : ST_PLAY;
@@ -454,9 +516,9 @@ void __fastcall__ cd_jump(signed char n)
 static u8 more(void)
 {
     static u16 lres; static u8 nres;
-    u8 e = trk + 1; u16 p = am * 60U + as;
-    if (!one) while (e <= t1 && !isdata(e)) ++e;
-    if (p + 4 >= tsec(e)) return 0;
+    u16 p;
+    if (finish()) return 0;
+    p = at_;
     if (p - lres > 12) nres = 0; else if (++nres > 5) { nres = 0; return 0; }
     lres = p;
     if (p + 4 >= tsec(trk + 1)) return cd_play(trk + 1, 0);

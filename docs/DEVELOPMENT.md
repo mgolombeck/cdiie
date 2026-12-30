@@ -36,7 +36,23 @@ so code of an overlay needs a source file of its own. Room is tight: look at the
   place with the goal (`tgt`). If it plays elsewhere, `from1` sends it there again, each time
   in another way (`way`: pause, PLAY TRACK/INDEX, SEEK, stop and start). `test/tstur.py` has
   such drives.
-- Key V shows the last commands and answers (`lgo`, `lg3`; `p_log` in `panel.c`).
+- A running disc is never touched because of a doubtful answer (`cd_status`). At a scratch a drive
+  may answer the question for its place with errors for a while, or say "not playing", and the
+  music goes on. In plain playing it counts as stopped only after about eight seconds of that with
+  a place that does not move (at the end twice, in a program four times), and as empty only after
+  "no medium" three times. Corrections after a jump (`way`) are made only when it jumped while
+  playing. The same disc coming back does not start by itself (`sig`), nor does one after a long
+  time without sensible answers (`lost`). `test/tend.py` covers this.
+- The CR-8004 in the AppleCD 300 refuses PLAY AUDIO MSF ($47, sense 05/24). PLAY AUDIO(10) ($45)
+  works, but plays 16384 blocks (218 s) and then stops. So `from1` uses PLAY AUDIO TRACK/INDEX ($48)
+  from the beginning of a title, as GS/OS95 does, else $A5, and $45 only to the end of the title
+  (`part`). `plm` remembers what the drive refuses. `test/tlimit.py` has this drive.
+- `info_lookup` asks the second title server whenever the first one has not delivered. Only the answer 202
+  means "not in the database"; anything else is `NE_SRV`, shown with both HTTP codes (`test/tsrv.py`).
+- Key V shows the last commands and answers (`lgo`, `lg3`; `p_log` in `panel.c`), and whether a
+  button was pressed by key, joystick or mouse.
+- The joystick counts only after it has stood still in the middle for two seconds (`stick`): an
+  empty socket may give any value, and "up" would start the title again.
 
 ## Network (`net.c`)
 One TCP connection to port 80 at a time, no TLS. Data ports are always accessed with plain

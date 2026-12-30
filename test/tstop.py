@@ -24,13 +24,15 @@ if __name__=='__main__':
   for apple in(False,True):
     t='AppleCD SC: ' if apple else 'CD300: '
     m,cd=go(apple,sotc=True); m.type(' '); seen=[]
-    for i in range(110):
-        m.run(2); k=(m.b('trk') if m.b('st') else 0)
+    for i in range(170):
+        m.run(2)
+        if not m.b('st'): m.run(1)              # (gerade beim Anstossen des naechsten Titels?)
+        k=(m.b('trk') if m.b('st') else 0)
         if not seen or seen[-1]!=k: seen.append(k)
         if len(seen)>2 and k==0: break
     check([x for x in seen if x][:9]==list(range(1,10)) and m.b('st')==0 and m.b('trk')==1,t+'haelt an jeder Titelgrenze an: spielt trotzdem bis zum Ende, dann Stopp %s'%seen)
-    a=75*(20*2+9)+150; m,cd=go(apple,bad=(a,a+75*3)); m.type('3'); m.run(18); check(cd.state=='play' and m.b('st')==1 and m.b('trk')==3 and cd.now()>a+75*3,t+'Kratzer von 3 s: springt darueber hinweg')
-    m,cd=go(apple,bad=(a,KEND)); m.type('3'); m.run(90); check(m.b('st')==0 and m.b('disc')==1,t+'Rest der CD unlesbar: gibt nach einigen Versuchen auf'); n=len(cd.log); m.run(3); m.type(' '); m.run(4); check(cd.state=='play' and m.b('trk')==1,t+'danach wieder bedienbar')
+    a=75*(20*2+9)+150; m,cd=go(apple,bad=(a,a+75*3)); m.type('3'); m.run(31); check(cd.state=='play' and m.b('st')==1 and m.b('trk')==3 and cd.now()>a+75*3,t+'Kratzer von 3 s: springt darueber hinweg')
+    m,cd=go(apple,bad=(a,KEND)); m.type('3'); m.run(130); check(m.b('st')==0 and m.b('disc')==1,t+'Rest der CD unlesbar: gibt nach einigen Versuchen auf'); n=len(cd.log); m.run(3); m.type(' '); m.run(4); check(cd.state=='play' and m.b('trk')==1,t+'danach wieder bedienbar')
     m,cd=go(apple,sotc=True); m.type('xx'); m.type('9'); m.run(28); check(cd.state=='play' and m.b('trk')==1,t+'CD wiederholen mit Halt an der Grenze: Titel 1')
     m,cd=go(apple,sotc=True); m.type('x'); m.type('4'); m.run(48); check(cd.state=='play' and m.b('trk')==4,t+'Titel wiederholen')
     m,cd=go(apple); m.type(' '); m.run(6); m.type('s'); m.run(4); check(cd.state!='play' and m.b('st')==0,t+'STOP bleibt STOP')

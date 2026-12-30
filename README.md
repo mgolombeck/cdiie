@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIe%20%7C%20Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-65C02%20%7C%2065C816-blue)
 ![System](https://img.shields.io/badge/runs%20on-ProDOS%208-informational)
-![Version](https://img.shields.io/badge/version-1.0-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.4-brightgreen)
 ![Compiler](https://img.shields.io/badge/built%20with-cc65-orange)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20WiFi%20modem-9cf)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -19,7 +19,7 @@
 | <img src="docs/preview.gif" width="420" alt="CD//e in double hi-res, the disc is turning"> | <img src="docs/preview_gs.gif" width="420" alt="CD//gs in super hi-res, the disc is turning"> |
 | double hi-res | super hi-res |
 
-**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
+**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.4.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.4.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
 
 </div>
 
@@ -34,9 +34,9 @@ the disc on the screen** and lets it spin while the music plays. On a computer f
 - [Highlights](#highlights)
 - [Screenshots](#screenshots)
 - [What you need](#what-you-need)
-- [Getting started](#getting-started)
+- [Getting started](#getting-started) · [Updating](#updating)
 - [Keys](#keys)
-- [How well is it tested?](#how-well-is-it-tested)
+- [How well is it tested?](#how-well-is-it-tested) · [What is new](CHANGELOG.md)
 - [Questions and answers](#questions-and-answers)
 - [Building it yourself](#building-it-yourself)
 - [Bonus: CD sound through the Ensoniq?](#bonus-cd-sound-through-the-ensoniq)
@@ -83,6 +83,7 @@ the disc on the screen** and lets it spin while the music plays. On a computer f
 | CMS SCSI II and others with an NCR 5380 | choose its slot in the settings |
 
 **CD-ROM drive:** AppleCD SC, SC Plus, 150 or 300, or another drive that knows the audio commands of SCSI-2.
+Drives differ in the commands they accept. The player tries several, so there is nothing to set.
 
 > [!IMPORTANT]
 > The sound comes out of the **drive**, not out of the computer. Connect your headphones or speakers there.
@@ -106,6 +107,12 @@ handshake: on a Super Serial Card, on the IIgs also on the modem or printer port
 On the IIe leave the disk in the drive: parts of the program are loaded when they are needed.
 On the IIgs set the slots of the SCSI and network cards to “Your Card” in the Control Panel.
 
+### Updating
+
+From a floppy or a disk image: use the new image. On a hard disk: replace **all** files except `CD.CONF` (your settings)
+and the folder `CDDB` (saved titles and covers). <kbd>?</kbd> shows the version at the top right.
+The [changelog](CHANGELOG.md) says what is new.
+
 ## Keys
 
 | Key | | Key | |
@@ -120,7 +127,7 @@ On the IIgs set the slots of the SCSI and network cards to “Your Card” in th
 | <kbd>X</kbd> | Repeat title / disc / off | <kbd>?</kbd> | Help |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Return</kbd> | Choose and press a button | <kbd>Q</kbd> | Quit, the music plays on |
 
-The [CD//e manual](docs/CDIIE_User_Manual_v1.0.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.pdf) explain everything, with pictures.
+The [CD//e manual](docs/CDIIE_User_Manual_v1.0.4.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.4.pdf) explain everything, with pictures.
 
 ## How well is it tested?
 
@@ -128,7 +135,8 @@ The [CD//e manual](docs/CDIIE_User_Manual_v1.0.pdf) and the [CD//gs manual](docs
 |---|:---:|:---:|
 | **CD//e** with High-Speed SCSI Card, AppleCD 300, Uthernet II | ✅ | ✅ |
 | **CD//e** with other SCSI cards, drives and network cards | not yet | ✅ |
-| **CD//gs** | not yet | ✅ |
+| **CD//gs** with High-Speed SCSI Card, AppleCD 300, Uthernet II | ✅ | ✅ |
+| **CD//gs** with other SCSI cards, drives and network cards | not yet | ✅ |
 
 **You have one of these machines? Please try it and [tell us](https://github.com/mgolombeck/cdiie/issues) how it went**,
 good or bad. If the drive does something strange, press <kbd>V</kbd> at once and take a photo of the drive log.
@@ -166,7 +174,21 @@ Uthernet II works; it takes a few seconds longer there until the connection is u
 <details>
 <summary><b>My CD is not in the database</b></summary>
 
-It plays without names. Names cannot be typed in so far.
+“Disc … not in the database” means that neither title server knows it. It plays without names; they cannot be
+typed in so far. “Title servers do not answer” says nothing about the CD: press <kbd>I</kbd> later to try again.
+</details>
+
+<details>
+<summary><b>The music stops or starts again after 3 minutes and 38 seconds</b></summary>
+
+That was a bug with the AppleCD 300, corrected in version 1.0.3. Please [update](#updating).
+</details>
+
+<details>
+<summary><b>The drive log says REFUSED. Is my drive broken?</b></summary>
+
+No. An AppleCD 300 refuses the first command for playing (`$47 PLAY 05 24 00 REFUSED`), and the player then uses
+another one (`$48 PLAY TITLE`). The manual explains the drive log line by line.
 </details>
 
 ## Building it yourself
@@ -183,7 +205,7 @@ If `loader.system` of cc65 is not found, give its path in the variable `LOADER`.
 and ProDOS from the disk image that is already in `disk/`.
 
 The tests need a C compiler, but **no Apple ROMs**: the repository has its own small emulators of the IIe and
-the IIgs, with SCSI card, CD-ROM drive, mouse, joystick, all four network cards and a tiny Internet. About 800
+the IIgs, with SCSI card, CD-ROM drive, mouse, joystick, all four network cards and a tiny Internet. More than 800
 checks run in them, from slow and stubborn drives to a full disk.
 
 ```mermaid
@@ -220,7 +242,8 @@ This is an experiment and has only run in the emulator so far.
 
 ## Credits
 
-- **Daniel, 8 Bit Shack**: the idea, screen design, start-up pictures, and testing on real hardware
+- **Daniel, 8 Bit Shack**: the idea, screen design, start-up pictures, and patient testing on a real IIe and a real
+  IIgs. His photos of the drive log solved the riddle of the AppleCD 300
 - **Marc Golombeck**: program
 - The engine comes from the CD player of [GS/OS95](https://github.com/mgolombeck/gsos95) and was rewritten for the 65C02
 

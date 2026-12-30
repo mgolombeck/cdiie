@@ -31,12 +31,12 @@ m.click(400,118); m.run(25); check(m.b('scr')==2,'Klick auf den Interpreten: gro
 m.click(520,182); m.run(3); check(not cd.disc,'Klick EJECT')
 # Joystick
 m,cd,n=boot(False,None); m.run(1); check(m.b('ms_page')==0 and m.b('pvis')==0,'ohne Maus kein Zeiger'); m.joy(b=0); m.run(1); check(cd.state!='play','ohne Joystick: Apfeltaste tut nichts'); m.joy()
-m.joy(1400,1400); m.run(.5); m.joy(b=0); m.run(.3); m.joy(); m.run(2); check(cd.state=='play','Joystick: Knopf 0 drueckt PLAY')
-def push(x,y,t=.12): m.joy(x,y); m.run(t); m.joy(1400,1400); m.run(.3)
+m.joy(1400,1400); m.run(4); m.joy(1400,1400,0); m.run(.3); m.joy(1400,1400); m.run(2); check(cd.state=='play','Joystick: Knopf 0 drueckt PLAY')
+def push(x,y,t=.18): m.joy(x,y); m.run(t); m.joy(1400,1400); m.run(.3)
 s0=m.b('sel') if '_sel' in m.lbl else None
-push(2800,1400); push(2800,1400); m.joy(b=0); m.run(.2); m.joy(); m.run(2); check(m.b('trk')==2,'zweimal rechts, Knopf 0: NEXT')
-m.joy(b=1); m.run(.2); m.joy(); m.run(1); check(cd.state=='pause','Knopf 1: Pause'); m.joy(b=1); m.run(.2); m.joy(); m.run(1)
+push(2800,1400); push(2800,1400); m.joy(1400,1400,0); m.run(.2); m.joy(1400,1400); m.run(2); check(m.b('trk')==2,'zweimal rechts, Knopf 0: NEXT')
+m.joy(1400,1400,1); m.run(.2); m.joy(1400,1400); m.run(1); check(cd.state=='pause','Knopf 1: Pause'); m.joy(1400,1400,1); m.run(.2); m.joy(1400,1400); m.run(1)
 push(1400,2800); m.run(1); check(m.b('trk')==3,'nach unten: naechster Titel')
-m.type('t'); m.run(3); m.joy(1400,2800); m.run(1.5); m.joy(1400,1400); m.run(.3); m.joy(b=0); m.run(.3); m.joy(); m.run(3); check(m.b('trk')>=6 and m.sw[9]==0,'Titelliste mit Joystick, Wiederholung beim Halten (Titel %d)'%m.b('trk'))
-m.type('o'); m.run(3); m.joy(b=1); m.run(.3); m.joy(); m.run(3); check(m.b('scr')==0,'Knopf 1: zurueck'); check(m.w(0x80)==0xBF00 and not m.badw.value,'sauber')
+m.type('t'); m.run(3); m.joy(1400,2800); m.run(1.5); m.joy(1400,1400); m.run(.3); m.joy(1400,1400,0); m.run(.3); m.joy(1400,1400); m.run(3); check(m.b('trk')>=6 and m.sw[9]==0,'Titelliste mit Joystick, Wiederholung beim Halten (Titel %d)'%m.b('trk'))
+m.type('o'); m.run(3); m.joy(1400,1400,1); m.run(.3); m.joy(1400,1400); m.run(3); check(m.b('scr')==0,'Knopf 1: zurueck'); check(m.w(0x80)==0xBF00 and not m.badw.value,'sauber')
 done()
