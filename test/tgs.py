@@ -24,7 +24,7 @@ def cells(m,l):
     C=m.b('bnk',2); fa=0; out=''
     F=m.lbl['fnt'] if 'fnt' in m.lbl else None
     base=m.w(F+4)+160; G={}
-    for i in range(96): G.setdefault(bytes(m.ram[C][base+i*16+2*r+1] for r in range(8)),chr(32+i))
+    for i in range(96): G.setdefault(bytes(v|(v>>1&~(v<<1)&255) for v in (m.ram[C][base+i*16+2*r+1] for r in range(8))),chr(32+i))
     for c in range(80):
         g=[]
         for r in range(8):
@@ -44,7 +44,7 @@ m.click(138,188); m.run(1); check(cd.state=='pause','Klick PAUSE'); m.click(60,6
 fr=set()
 for i in range(70): m.run(1/60); fr.add(bytes(b for r in m.nibs(30,40,90,100) for b in r))
 check(len(fr)>=15,'CD dreht sich: %d Stellungen in 1,2 s'%len(fr))
-m.click(200,102); m.run(2); check(m.b('scr')==1 and 'Track list' in cells(m,0) and '3.   The Very Long' in cells(m,4) and '04:13' in cells(m,4),'Titelliste in 640 Punkten: %r'%cells(m,4)); check(m.ram[0xE1][0x9D00]==0x82,'Zeilentafel 640'); m.shot(HERE_+'/out/gs_list.png')
+m.click(200,102); m.run(2); check(m.b('scr')==1 and 'Track list' in cells(m,0) and ' 3. The Very Long' in cells(m,4) and '04:13' in cells(m,4),'Titelliste in 640 Punkten: %r'%cells(m,4)); check(m.ram[0xE1][0x9D00]==0x82,'Zeilentafel 640'); m.shot(HERE_+'/out/gs_list.png')
 m.click(100,4+6*8+3); m.run(1); check(m.b('scr')==1,'Zeile gewaehlt'); m.click(100,4+6*8+3); m.run(2.5); check(m.b('trk')==5 and m.b('scr')==0,'zweiter Klick spielt Titel 5')
 m.click(200,153); m.run(2); check('Settings' in cells(m,0),'Klick auf das Laufwerk: Einstellungen'); v=m.b('cf',9); m.click(200,4+12*8+2); m.run(.5); m.click(200,4+12*8+2); m.run(.5); check(m.b('cf',9)==1-v and ('No' if v else 'Yes') in cells(m,12),'Einstellung per Klick'); m.click(200,4+12*8+2); m.run(.5); m.shot(HERE_+'/out/gs_set.png'); m.click(100,4+22*8+2); m.run(2); check(m.b('scr')==0,'zurueck')
 m.type('?'); m.run(2); check('NEXT' in ''.join(cells(m,i) for i in range(24)).upper(),'Hilfe'); m.shot(HERE_+'/out/gs_help.png'); m.type([27]); m.run(2)
@@ -72,7 +72,7 @@ m,cd,sc,n=boot(None,prep=p); check(m.tools[:2]==[0x202,0x2003] and m.b('disc')==
 def p(m): m.nomem=3
 m,cd,sc,n=boot(None,prep=p,wait=False); m.run(1); tx=bytes(m.ram[0][0x628+i]&127 for i in range(40)); check(b'needs an Apple IIgs' in tx and not m.handles,'zu wenig Speicher: Hinweis %r, alles zurueckgegeben'%tx); m.type(' '); m.run(.5); check(m.quit,'Taste beendet')
 # eingebaute Anschluesse
-Tabu.n=0; m,cd,sc,n=boot('modem'); check(m.b('ncard')==4 and m.b('ac_scc')==2 and m.b('printed')==1 and m.cstr('titles',32)=='Über den Wolken','Modem am eingebauten Anschluss: Titel und Bild'); check(m.sccm.baud()==9600 and Tabu.n==0,'9600 Baud, keine 6551 angesprochen')
+Tabu.n=0; m,cd,sc,n=boot('modem'); check(m.b('ncard')==4 and m.b('ac_scc')==2 and m.b('printed')==1 and m.cstr('titles',61)=='Über den Wolken','Modem am eingebauten Anschluss: Titel und Bild'); check(m.sccm.baud()==9600 and Tabu.n==0,'9600 Baud, keine 6551 angesprochen')
 def p(m): c=bytearray(m.ram[0][m.sym('cf')+i] for i in range(99)); c[4]=4; c[5]=1; c[6]=1; m.fs['CD.CONF']=bytes(c)
 m,cd,sc,n=boot('drucker',prep=p); check(m.b('ac_scc')==1 and m.b('printed')==1 and m.sccm.baud()==19200,'Druckeranschluss gewaehlt, 19200 Baud')
 # Joystick

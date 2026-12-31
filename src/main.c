@@ -145,7 +145,7 @@ static void __fastcall__ text(u8 col, u8 sh, u8 y, u8 n, u8 dbl, u8 how, const c
     tx_blit();
 }
 #pragma bss-name (push, "LOWBSS")
-static char b[52];
+static char b[62];
 #pragma bss-name (pop)
 /* wide letters only; what does not fit is shown in turn, page pg of it */
 static u8 pg, multi; static u16 pgt;
@@ -266,7 +266,7 @@ static void d_text(void)
 {
     if (scr) return;
     multi = 0;
-    wide(40, 5, 98, 39, LEFT, !disc ? "" : isdata(trk) ? "(data)" : titles[trk - t0]);
+    wide(40, 5, 98, 39, LEFT, !disc ? "" : isdata(trk) ? "(data)" : tit(trk));
     wide(40, 5, 115, 39, LEFT, disc ? artist : "");
     wide(40, 5, 129, 39, LEFT, disc ? album : "");
 }
@@ -615,7 +615,7 @@ static void __fastcall__ newdisc(u8 playit)
     if (playit && !st) start(t0);
     if (printed) { frames_load(); D_PAL phide(); disc_blit(frame); }
     if (demo) return;
-    if (!have && cf.autonet && cf.net != 5) lookup();
+    if (have != 1 && cf.autonet && cf.net != 5) lookup();
     nabort = 0;
     if (disc) cover();
 }

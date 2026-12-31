@@ -94,7 +94,7 @@ static const char asc[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooo
 static void __fastcall__ item(u8 c, u8 l, u8 n, const char *s, u8 inv)
 {
     phide();
-    cl_c = c; cl_l = l; cl_inv = inv;
+    cl_c = c; cl_l = l; cl_inv = (inv & 1) << 1 | inv >> 1;     /* 2: with one more row at the top */
     for (; n; --n) { cell(*s ? *s++ : ' '); ++cl_c; peek(); }
 }
 static void __fastcall__ head(const char *s)
@@ -117,7 +117,7 @@ static void __fastcall__ item(u8 c, u8 l, u8 n, const char *s, u8 inv)
     for (; n; --n, ++c) {
         v = *s ? *s++ : ' ';
         if (v >= 0xC0) v = asc[v - 0xC0];
-        if (inv) { if (v >= 0x40 && v < 0x60) v -= 0x40; } else v |= 0x80;
+        if (inv & 1) { if (v >= 0x40 && v < 0x60) v -= 0x40; } else v |= 0x80;
         *(volatile u8 *)(c & 1 ? 0xC054 : 0xC055) = 0;
         p[c >> 1] = v;
     }
@@ -137,14 +137,14 @@ static void __fastcall__ head(const char *s)
 static void __fastcall__ titem(u8 t, u8 top, u8 cur)
 {
     u8 r = t - top + 2, k = inprog(t), inv = t == cur;
-    sn = 0; sdec(t); sc('.');
-    item(1, r, 5, sb, inv);
-    sn = 0; ss(isdata(t) ? "(data)" : titles[t - t0][0] ? titles[t - t0] : "Track");
-    item(6, r, 50, sb, inv);
-    sn = 0; stime(tsec(t + 1) - tsec(t));
-    item(56, r, 8, sb, inv);
+    sn = 0; if (t < 10) sc(' '); sdec(t); sc('.');
+    item(1, r, 4, sb, inv);
+    sn = 0; ss(isdata(t) ? "(data)" : *tit(t) ? tit(t) : "Track");
+    item(5, r, 60, sb, inv);
+    sn = 0; sc(' '); stime(tsec(t + 1) - tsec(t));
+    item(65, r, 7, sb, inv);
     sn = 0; sb[0] = 0; if (k) { ss("Prog "); sdec(k); }
-    item(64, r, 14, sb, inv);
+    item(72, r, 8, sb, inv);
 }
 #define ROWS 19
 void p_tracks(void)
@@ -206,7 +206,7 @@ static void __fastcall__ sitem(u8 i, u8 cur)
     default: v = cf.mail[0] ? cf.mail : "(none)";
     }
     item(2, i * 2 + 2, 30, lab[i], 0);
-    item(34, i * 2 + 2, 42, v, i == cur);
+    item(34, i * 2 + 2, 42, v, i == cur ? 3 : 2);
 }
 static void __fastcall__ edit(u8 row, char *d)
 {
@@ -214,7 +214,7 @@ static void __fastcall__ edit(u8 row, char *d)
     strcpy(b, d); n = strlen(b);
     for (;;) {
         b[n] = '_'; b[n + 1] = 0;
-        item(34, row, 42, b, 1);
+        item(34, row, 42, b, 3);
         k = waitkey();
         if (k == 27) return;
         if (k == 13) { b[n] = 0; strcpy(d, b); return; }
@@ -281,16 +281,21 @@ void p_setup(void)
 }
 void p_help(void)
 {
-    static const char *const h[15] = {
-        "Left/right, Return    choose and press a button", "Space    play / pause",
-        "S  stop      E  eject / load", "P  previous      N  next      1-9 0  title number",
-        "R  back 10 seconds      F  forward 10 seconds", "Z  shuffle      X  repeat title / disc / off",
-        "T  track list and program", "I  look up titles and cover again", "C  cover on the whole screen",
-        "A  cover on the disc on / off", "L  next CD-ROM drive      V  drive log", "O  settings (network, modem, titles)", "Q  quit (the music plays on)", "Mouse and joystick work, too: button 0 = Return, 1 = play/pause, back",
-        "Screen: Daniel, 8 Bit Shack      Engine: GS/OS95"};
-    u8 i;
-    head(NAME "   Keys                                                    Version 1.0.7");
-    for (i = 0; i < 15; ++i) item(2, i + 3, 78, h[i], 0);
+    static const char *const h[18] = {
+        " Space play / pause", "   S   stop", "   E   eject / load", "   P   previous title", "   N   next title",
+        "   R   back 10 seconds", "   F   forward 10 seconds", " 1-9 0 title number", "   Z   shuffle",
+        "   X   repeat title / disc / off", "   T   track list and program", "   I   look up titles and cover",
+        "   C   cover on the whole screen", "   A   cover on the disc on / off", "   L   next CD-ROM drive", "   V   drive log",
+        "   O   settings (network, titles)", "   Q   quit (the music plays on)"};
+    u8 i, c, l;
+    head(NAME "   Keys                                                    Version 1.0.8");
+    for (i = 0; i < 18; ++i) {
+        c = i < 9 ? 2 : 40; l = (i < 9 ? i : i - 9) * 2 + 2;
+        item(c, l, 7, h[i], 3);
+        item(c + 9, l, 29, h[i] + 7, 0);
+    }
+    item(2, 20, 78, "Arrows + Return: buttons.  Mouse, joystick: 0 = Return, 1 = pause, back", 0);
+    item(2, 22, 78, "Screen: Daniel, 8 Bit Shack      Engine: GS/OS95", 0);
     waitkey();
 }
 static void __fastcall__ hx(u8 v) { static const char h[] = "0123456789ABCDEF"; sc(h[v >> 4]); sc(h[v & 15]); }
@@ -301,7 +306,7 @@ void p_log(void)
     static const char *const sn_[3] = {"stopped", "playing", "paused"};
     u8 i, k = lgp; const char *w; u16 t;
     head(NAME "   Drive log");
-    item(2, 1, 78, dname, 0);
+    item(2, 2, 78, dname, 0);
     for (i = 0; i < LGN; ++i) {
         if (++k == LGN) k = 0;
         if (!lgop[k]) continue;

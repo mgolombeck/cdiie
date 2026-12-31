@@ -109,8 +109,11 @@ void net_close(void);
 extern u8 ipa[16];
 
 /* titles, cover (info.c) */
-#define TL 32
-extern char titles[99][TL];
+/* the names share one room: up to 51 titles with 60 letters each, more titles with 30 each */
+#define TROOM 3111
+extern char titles[TROOM];
+extern u8 tl;                    /* bytes for a name */
+char *__fastcall__ tit(u8 t);     /* name of the title t0..t1 (sys.s) */
 extern char artist[41], album[41], genre[24];
 extern u8 have, haveart, printed;
 extern u8 discid[4];

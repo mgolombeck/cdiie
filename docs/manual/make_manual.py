@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # The two user manuals as PDF. Needs weasyprint; pictures: shots.py gs, shots.py 2e
-#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.7.pdf, ../CDIIGS_User_Manual_v1.0.7.pdf
+#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.8.pdf, ../CDIIGS_User_Manual_v1.0.8.pdf
 import os,re,sys
 from weasyprint import HTML
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-VER='1.0.7'; DATE='31 December 2026'
+VER='1.0.8'; DATE='31 December 2026'
 def build(GS):
     P='CD//gs' if GS else 'CD//e'; I='gs_' if GS else '2e_'
     g=lambda a,b='':a if GS else b                       # text for the IIgs / the IIe
@@ -259,13 +259,13 @@ def build(GS):
 
     h1('What has changed',1)
     A(table(['Version','Changes'],[
+        ['1.0.8','The whole disc turns, names have up to 60 letters, clearer text screens'],
         ['1.0.7','The search for the network always ends. O during the start-up picture opens the settings first'],
         ['1.0.6','After FF, REW or a click into the bar the music no longer starts again'],
         ['1.0.5','A CoGS card is found although it also works as a disk drive'],
         ['1.0.4','The second title server is asked, too, and unknown CDs and servers that do not answer have different messages'],
         ['1.0.3','AppleCD 300: the music no longer stops after 3 minutes and 38 seconds'],
-        ['1.0.2','The player only watches a CD that is playing. The drive log shows how a button was pressed'],
-        ['1.0.1','Scratches no longer look like a changed CD'],
+        ['1.0.1, 1.0.2','Scratches no longer look like a changed CD. The player only watches a CD that is playing'],
         ['1.0','First release']],'num'))
 
     h1('Using an emulator',1)

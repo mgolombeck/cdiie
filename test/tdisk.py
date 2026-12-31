@@ -39,6 +39,6 @@ for img in sys.argv[1:]:
         return old()
     m.mli=mli
     m.run(4); t=m.run(80,until=lambda:m.b('printed')==1); print(pre[:6])
-    check(bool(t) and m.cstr('titles',4*32)=='Sample Song',img.split('/')[-1]+': Lader, Programm, Titel und Bild (Uthernet II in Steckplatz 3), %.0f s'%(m.cyc/MHZ))
+    check(bool(t) and m.cstr('titles',4*61)=='Sample Song',img.split('/')[-1]+': Lader, Programm, Titel und Bild (Uthernet II in Steckplatz 3), %.0f s'%(m.cyc/MHZ))
     m.type(' '); m.run(7); m.shot(HERE_+'/out/final.png'); m.shot(HERE_+'/out/finalm.png',True)
 done()

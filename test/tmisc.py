@@ -7,7 +7,7 @@ used=lambda m:sum(len(x or b'') for x in m.fs.values())
 # 1. offline: beim zweiten Start alles von der Disk, ohne Netz
 m,cd,sc,n,d=start('uth'); m.run(60,until=lambda:m.b('printed')==1); keep={k:v for k,v in m.fs.items() if '/' in k or k=='CDDB'}
 m2=Machine(dict(keep)); cd2=CD(m2,TR,END); m2.scsi(5,SCSI(m2,{3:cd2})); t=m2.run(30,until=lambda:m2.b('printed')==1)
-check(t and m2.cstr('artist')=='Die Ärzte' and m2.cstr('titles',32)=='Über den Wolken','ohne Netz: Titel und Bild von der Disk (%.1f s)'%(m2.cyc/MHZ))
+check(t and m2.cstr('artist')=='Die Ärzte' and m2.cstr('titles',61)=='Über den Wolken','ohne Netz: Titel und Bild von der Disk (%.1f s)'%(m2.cyc/MHZ))
 # 2. CD dreht sich waehrend des Ladens weiter, Zeit laeuft
 m,cd,sc,n,d=start('uth'); m.run(4.0); m.type(' ')
 fr=[]; 

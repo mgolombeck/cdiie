@@ -58,6 +58,6 @@ check(m.b('ndrv')==1 and m.b('disc')==1,'CMS: nach Wahl von Steckplatz 5 gefunde
 check(not c.bad and not c.viol,'CMS: nur die 5380-Register benutzt %s'%c.bad[:3])
 k=m.fs['CD.CONF']; m,cd,c,_=boot('cms',True,conf=k); play(m,cd,'CMS (Einstellung gemerkt), AppleCD SC: ',True)
 # RamFAST zusammen mit FujiNet: beide ueber SmartPort-Firmware, Abfragen verschraenkt
-m,cd,c,n=boot('ram',False,net='fuji'); m.type(' '); t=m.run(60,until=lambda:m.b('printed')==1); check(t and m.cstr('titles',32)=='Über den Wolken','RamFAST + FujiNet: Titel und Bild'); m.run(2); check(m.b('disc')==1 and not c.bad,'RamFAST + FujiNet: CD laeuft weiter')
+m,cd,c,n=boot('ram',False,net='fuji'); m.type(' '); t=m.run(60,until=lambda:m.b('printed')==1); check(t and m.cstr('titles',61)=='Über den Wolken','RamFAST + FujiNet: Titel und Bild'); m.run(2); check(m.b('disc')==1 and not c.bad,'RamFAST + FujiNet: CD laeuft weiter')
 m,cd,c,n=boot('ram',False,net='uth'); t=m.run(60,until=lambda:m.b('printed')==1); check(bool(t) and not c.bad,'RamFAST + Uthernet II')
 done()

@@ -17,7 +17,7 @@ for sl,ut in ((7,3),(5,3),(7,4),(7,1),(4,7),(2,5)):
     if 2 not in(sl,ut): m.card(2,{5:0x38,7:0x18,0xB:1,0xC:0x31},Untouched())
     t=m.run(60,until=lambda:m.b('printed')==1); a=m.cyc/MHZ; m.run(1); m.type('' if m.b('st') else ' '); m.run(3)
     k='SCSI %d, Uthernet %d: '%(sl,ut)
-    check(t and cd.state=='play' and m.cstr('titles',4*32)=='Sample Song',k+'Titel, Bild, Wiedergabe nach %.0f s'%a)
+    check(t and cd.state=='play' and m.cstr('titles',4*61)=='Sample Song',k+'Titel, Bild, Wiedergabe nach %.0f s'%a)
     m.type('e'); m.run(4); g=not cd.disc; cd.insert(); m.run(14); check(g and cd.state=='play' and m.b('disc')==1,k+'Auswerfen, Einlegen mit Anlaufzeit')
     m.type('s'); m.run(3); cd.disc=False; m.run(3); check(m.b('disc')==0,k+'im Stillstand entnommen erkannt')
     check(not d2.w and not sc.viol and sc.hsr[12]==0x2B,k+'Diskettenkarte nicht beruehrt, SCSI-Karte wie vorgefunden')

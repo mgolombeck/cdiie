@@ -51,6 +51,10 @@ so code of an overlay needs a source file of its own. Room is tight: look at the
   what it says exactly is not known yet). So such a jump is never repeated: after three seconds the drive is believed.
   If it says "paused" it gets a RESUME; if it names another place, `off` corrects it. Jumps to the beginning of a
   title are still checked (`k_`). `test/tff.py` has such drives.
+- The names of the titles share one room (`titles`, 3111 bytes): `tl` bytes for each, 61 with up to 51 titles, else 31.
+  `tit(t)` (sys.s) gives the address. `CDDB/T<id>` has version 2; version 1 (32 bytes, 31 letters) is read, but such
+  names are looked up again. `test/tnames.py`.
+- The frames of the disc (`mkassets.py`, `mkgs.py`) turn as a whole. The rings are round, so only their light turns.
 - `info_lookup` asks the second title server whenever the first one has not delivered. Only the answer 202
   means "not in the database"; anything else is `NE_SRV`, shown with both HTTP codes (`test/tsrv.py`).
 - Key V shows the last commands and answers (`lgo`, `lg3`; `p_log` in `panel.c`), and whether a

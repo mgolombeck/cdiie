@@ -14,12 +14,14 @@ NF=12; C0,NC=5,22; Y0,NR=27,75; CX,CY,RX,RY=109.5,64.0,73.0,37.5
 def half(y,rx,ry):
     t=1-((y-CY)/ry)**2
     return rx*math.sqrt(t) if t>0 else -1
-def edge(L,y):
+def light(x,y,th):               # the rings are round: only their light turns, two arcs white, two light blue
+    return math.cos(2*(math.atan2((y-CY)/RY,(x-CX)/RX)-th-.7))>-.35 or 11>>(x&3)&1
+def edge(L,y,th=0):
     o=half(y,RX,RY); i=half(y,RX-5,RY-1.7)
     for x in range(C0*7,(C0+NC)*7):
         d=abs(x-CX)
         if d>o: L[x]=0
-        elif d>i or o-d<4.5: L[x]=1
+        elif d>i or o-d<4.5: L[x]=int(light(x,y,th))
 shr=Image.open(R+'build/art/shr.png').convert('RGB')
 def nib(y,x): return sum(P[y][x*4+k]<<k for k in range(4))
 def lum(x,y):
@@ -40,7 +42,7 @@ def ramp(l,x,y):
         if l<b: return cb if (l-a)/(b-a)>t else ca
     return 15
 spans=[]                         # je Zeile: aussen von/bis, Nabe von/bis (Farbpunkte 0..41 ab Zelle 4)
-RI=.20; RO=.955
+RI=.20; RO=.955; RN=.155; RH=.095      # hub as seen by the cover, disc, ring of the hole, hole
 for r in range(NR):
     y=Y0+r; dy=(y-CY)/RY
     def sp(R):
@@ -62,14 +64,16 @@ for f in range(NF):
     for r in range(NR):
         y=Y0+r; L=P[y][:]
         for x in range(2,42):
-            c,d=spans[r][2:]
-            if c<=d and c<=x<=d: continue           # the hub stands still
             ax=(x+7)*4+1.5; dx=(ax-CX)/RX; dy=(y-CY)/RY
+            if math.hypot(dx,dy)<RN+.02: continue
             # Drehung im Uhrzeigersinn: rueckwaerts abtasten
             sx=dx*co+dy*si; sy=-dx*si+dy*co
             c=ramp(lum(62.3+sx*39,66.3+sy*38),x,y)
             for k in range(4): L[(x+7)*4+k]=c>>k&1
-        edge(L,y)
+        edge(L,y,th)
+        for x in range(80,140):                     # the hole and its ring
+            q=math.hypot((x-CX)/RX,(y-CY)/RY)
+            if q<RN: L[x]=int(q>RH and light(x,y,th))
         ce=cells(L)[C0:C0+NC]
         frames+=bytes(ce[c] for c in range(NC) if (C0+c)%2==0)+bytes(ce[c] for c in range(NC) if (C0+c)%2==1)
 open(B+'frames.bin','wb').write(frames)

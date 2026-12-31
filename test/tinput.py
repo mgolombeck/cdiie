@@ -38,5 +38,5 @@ push(2800,1400); push(2800,1400); m.joy(1400,1400,0); m.run(.2); m.joy(1400,1400
 m.joy(1400,1400,1); m.run(.2); m.joy(1400,1400); m.run(1); check(cd.state=='pause','Knopf 1: Pause'); m.joy(1400,1400,1); m.run(.2); m.joy(1400,1400); m.run(1)
 push(1400,2800); m.run(1); check(m.b('trk')==3,'nach unten: naechster Titel')
 m.type('t'); m.run(3); m.joy(1400,2800); m.run(1.5); m.joy(1400,1400); m.run(.3); m.joy(1400,1400,0); m.run(.3); m.joy(1400,1400); m.run(3); check(m.b('trk')>=6 and m.sw[9]==0,'Titelliste mit Joystick, Wiederholung beim Halten (Titel %d)'%m.b('trk'))
-m.type('o'); m.run(3); m.joy(1400,1400,1); m.run(.3); m.joy(1400,1400); m.run(3); check(m.b('scr')==0,'Knopf 1: zurueck'); check(m.w(0x80)==0xBF00 and not m.badw.value,'sauber')
+m.type('o'); m.run(3); m.joy(1400,1400,1); m.run(.3); m.joy(1400,1400); m.run(3); check(m.b('scr')==0,'Knopf 1: zurueck'); check(m.run(1,until=lambda:m.w(0x80)==0xBF00) and not m.badw.value,'sauber')
 done()

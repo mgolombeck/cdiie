@@ -2,6 +2,8 @@
 ; CD//e - ProDOS, clock, keyboard, SmartPort (FujiNet), 6551 (modem), /RAM
 ; ================================================================
         .setcpu "65C02"
+        .export _tit
+        .import _titles, _t0, _tl
         .export _tick, _ticks, _mli, _mli_cmd, _mli_pb, _key, _vblwait
         .export _io_rd, _io_wr, _io_slot
         .export _sp_call, _sp_disp, _sp_cmd, _sp_list, _sp_cnt
@@ -33,6 +35,23 @@ zn      = $F2
 zi      = $F4
 
         .segment "LC"
+; the name of title A: _titles + (A - t0) * tl
+_tit:   sec
+        sbc _t0
+        tax
+        inx
+        lda #<_titles
+        ldy #>_titles
+        bra @n
+@l:     clc
+        adc _tl
+        bcc @n
+        iny
+@n:     dex
+        bne @l
+        phy
+        plx
+        rts
 ; The IIe has no clock. Every waiting loop calls this; it sees the edges
 ; of the vertical blanking signal. A, X, Y are lost.
 _tick:  lda $C019

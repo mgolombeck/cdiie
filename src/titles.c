@@ -21,6 +21,7 @@ static void __fastcall__ hdec(u32 v)
     do { b[--i] = '0' + (u8)(v % 10); v /= 10; } while (v);
     hs(b + i);
 }
+static void settl(void) { tl = discid[3] > 51 ? 31 : 61; memset(titles, 0, sizeof titles); }
 /* a new disc is in the drive: its number, nothing known yet */
 void info_newdisc(void)
 {
@@ -31,31 +32,34 @@ void info_newdisc(void)
     for (i = 0; i < 4; ++i) { hexid[i * 2] = hexd[discid[i] >> 4]; hexid[i * 2 + 1] = hexd[discid[i] & 15]; }
     have = haveart = 0;
     artist[0] = album[0] = genre[0] = 0;
-    memset(titles, 0, sizeof titles);
-    if (demo) { strcpy(titles[4], "SAMPLE SONG"); strcpy(artist, "SAMPLE ARTIST"); strcpy(album, "SAMPLE ALBUM"); have = 1; }
+    settl();
+    if (demo) { strcpy(tit(t0 + 4), "SAMPLE SONG"); strcpy(artist, "SAMPLE ARTIST"); strcpy(album, "SAMPLE ALBUM"); have = 1; }
 }
 
+/* 0 nothing there, 1 found, 2 found, but from a version before 1.0.8, with names cut to 31 letters */
 u8 info_load(void)
 {
     u8 h[4];
     if (demo) return 0;
     fname('T');
     if (!fopen_r()) return 0;
-    if (fread_(h, 4) == 4 && h[0] == 'T' && h[1] == 1) {
+    if (fread_(h, 4) == 4 && h[0] == 'T' && (h[1] == 2 || (h[1] == 1 && tl > 32))) {
+        if (h[1] == 1) tl = 32;
         fread_(artist, 41); fread_(album, 41); fread_(genre, 24);
-        fread_(titles, (u16)discid[3] * TL);
-        have = 1;
+        fread_(titles, (u16)discid[3] * tl);
+        have = 3 - h[1];
+
     }
     fclose_();
     return have;
 }
 static void info_save(void)
 {
-    static u8 h[4] = {'T', 1, 0, 0};
+    static u8 h[4] = {'T', 2, 0, 0};
     fname('T');
-    if (!fopen_w(110 + (u16)discid[3] * TL)) return;
+    if (!fopen_w(110 + (u16)discid[3] * tl)) return;
     fwrite_(h, 4); fwrite_(artist, 41); fwrite_(album, 41); fwrite_(genre, 24);
-    fwrite_(titles, (u16)discid[3] * TL);
+    fwrite_(titles, (u16)discid[3] * tl);
     fclose_();
 }
 
@@ -132,7 +136,7 @@ u8 __fastcall__ readt(const char *srv)
     have = 0;
     if (!net_open(srv)) return 0;
     artist[0] = album[0] = genre[0] = 0;
-    memset(titles, 0, sizeof titles);
+    settl();
     hs("GET /~cddb/cddb.cgi?cmd=cddb+read+"); hs(cat); hc('+'); hs(qid);
     hello(srv);
     dt[0] = 0;
@@ -143,7 +147,7 @@ u8 __fastcall__ readt(const char *srv)
             else if (!strncmp(ln, "DGENRE=", 7) && ln[7]) { if (genre[0]) addt(genre, "  ", 23); addt(genre, ln + 7, 23); }
             else if (!strncmp(ln, "TTITLE", 6)) {
                 for (n = 0, p = ln + 6; *p >= '0' && *p <= '9'; ++p) n = n * 10 + *p - '0';
-                if (*p == '=' && n < discid[3]) addt(titles[n], p + 1, TL - 1);
+                if (*p == '=' && n < discid[3]) addt(tit(t0 + n), p + 1, tl - 1);
             }
         }
         have = 1;

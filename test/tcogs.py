@@ -12,7 +12,7 @@ def mk(slot,scsi=5,net=0,sig=True,fb=0,stale=b''):
     return m,cd,n,d
 for slot in (7,5,4,3,2,1):
     m,cd,n,d=mk(slot,5 if slot!=5 else 7); t=m.run(60,until=lambda:m.b('printed')==1); m.run(1)
-    check(t and m.b('ncard')==2 and m.cstr('titles',4*32)=='Sample Song' and m.b('ndrv')==1 and not m.badw.value,'CoGS mit Laufwerks-Firmware in Slot %d: Titel und Huelle'%slot) or print(m.b('ncard'),m.b('nerr'),m.b('ndrv'))
+    check(t and m.b('ncard')==2 and m.cstr('titles',4*61)=='Sample Song' and m.b('ndrv')==1 and not m.badw.value,'CoGS mit Laufwerks-Firmware in Slot %d: Titel und Huelle'%slot) or print(m.b('ncard'),m.b('nerr'),m.b('ndrv'))
     check(all(r in(0,4) for r,v in d.w),'  SCSI-Suche laesst die Karte in Ruhe')
 m,cd,n,d=mk(7,fb=2); t=m.run(60,until=lambda:m.b('have')); check(t and m.b('ndrv')==1 and all(r in(0,4) for r,v in d.w),'auch wenn sie sich als SCSI-Karte ausgibt')
 m,cd,n,d=mk(7,stale=bytes([0x91,4,0,0,1,2,3,0x93,2,0,0,5])); t=m.run(60,until=lambda:m.b('have')); check(bool(t),'Reste eines anderen Programms stoeren nicht')

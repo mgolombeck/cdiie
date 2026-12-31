@@ -2,6 +2,13 @@
 
 All versions are for both programs, CD//e (Apple IIe) and CD//gs (Apple IIgs).
 
+## 1.0.8 (31 December 2026)
+
+- The whole disc turns now, also the inner part and the light on the outer edge.
+- Names of titles have up to 60 letters instead of 31 (30 on discs with more than 51 titles). Names saved by an
+  earlier version are looked up once more, as soon as such a CD is in the drive and there is a network.
+- The screens with text: the keys stand in two columns, bolder letters on the IIgs, nothing touches the title bar.
+
 ## 1.0.7 (31 December 2026)
 
 - Fixed: "Connecting to the network" could stay for ever, and no key worked, when a CoGS card kept sending something

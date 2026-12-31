@@ -618,18 +618,42 @@ _cell:  jsr idx
         clc
         adc rowt,x
         sta zd
-        lda #8
+        ldx _cl_inv-1           ; 1, 3: one more row at the top, so that the letters do not touch the edge
+        lda _cl_inv
+        lsr
+        bcc @z
+        lda zd
+        sbc #160
+        sta zd
+        lda #0
+        cpx #$0200
+        bcc @y
+        lda #$5555
+@y:     sta [zd]
+        lda zd
+        clc
+        adc #160
+        sta zd
+@z:     lda #8
         sta zc
         sep #$20
         .a8
-@r:     lda [zs]
+@r:     lda [zs]                ; upright strokes two dots wide, but a gap stays a gap
+        asl
+        eor #$FF
+        sta zc+1
+        lda [zs]
+        lsr
+        and zc+1
+        ora [zs]
+        sta zc+1
         lsr
         lsr
         lsr
         lsr
         jsr one
         sta [zd]
-        lda [zs]
+        lda zc+1
         and #15
         jsr one
         ldy #1
@@ -659,7 +683,7 @@ one:    pha                     ; A = 0..15 -> four dots
         tax
         lda exp4,x
         ldx _cl_inv-1           ; (only its high byte counts)
-        cpx #$0100
+        cpx #$0200
         bcc @n
         ora #$55                ; the bar behind it
 @n:     rts

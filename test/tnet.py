@@ -14,9 +14,9 @@ if __name__=='__main__':
         m,cd,sc,n,d,disk=go(k)
         t=m.run(120,until=lambda:m.b('printed')==1); a=m.cyc/MHZ; m.run(1)
         print(k,'gedruckt',t,'%.1f s'%a,'Karte',m.b('ncard'),'Fehler',m.b('nerr'))
-        ti=[m.cstr('titles',i*32) for i in range(9)]
+        ti=[m.cstr('titles',i*61) for i in range(9)]
         check(m.cstr('artist')=='Die Ärzte' and m.cstr('album')=='Le Frisur','%s: Interpret, Album'%k)
-        check(ti==[x[:31] for x in NM],'%s: Titel'%k) or print(ti)
+        check(ti==[x[:60] for x in NM],'%s: Titel'%k) or print(ti)
         check(bool(t),'%s: Bild auf der CD'%k)
         check('CDDB/T6c098b09' in disk and len(disk.get(CF+'6c098b09',b''))==CL,'%s: auf Disk gemerkt'%k)
         check(not sc.viol and not m.badw.value,'%s: Bus und Speicher sauber'%k)

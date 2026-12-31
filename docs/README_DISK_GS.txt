@@ -1,8 +1,8 @@
-CD//gs  -  audio CD player for the Apple IIgs, super hi-res  Version 1.0.7, 31 Dec 2026
+CD//gs  -  audio CD player for the Apple IIgs, super hi-res  Version 1.0.8, 31 Dec 2026
 ==================================================================================
 Screen design: Daniel (8 Bit Shack). Engine: from GS/OS95 and CD//e.
 License: GPL v3 (ProDOS and the fonts belong to their owners).
-The complete manual: CDIIGS_User_Manual_v1.0.7.pdf
+The complete manual: CDIIGS_User_Manual_v1.0.8.pdf
 
 NEEDS
   Apple IIgs (ROM 01 or 03) with three free banks of memory: 512K free are enough

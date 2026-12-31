@@ -8,7 +8,7 @@
 #include "cd2e.h"
 
 #pragma bss-name (push, "LOWBSS")
-char titles[99][TL];
+char titles[TROOM];
 #ifndef GS                      /* (no room there on the IIgs) */
 char artist[41], album[41], genre[24];
 #endif
@@ -16,6 +16,9 @@ char artist[41], album[41], genre[24];
 #ifdef GS
 char artist[41], album[41], genre[24];
 #endif
+#pragma bss-name (push, "P3BSS")
+u8 tl;
+#pragma bss-name (pop)
 u8 have, haveart, printed;
 u8 discid[4];
 char hexid[9];

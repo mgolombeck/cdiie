@@ -134,22 +134,34 @@ def dith(c,x,y):
     return j if BAY[y&3][x&3]<2*t else i
 frames=bytearray()
 SRC=[[src(X0+x,Y0+y) for x in range(W)] for y in range(NR)]
-def smp(x,y):
+RAW=[[PAL[P[Y0+y][X0+x]] for x in range(W)] for y in range(NR)]
+def smp(x,y,SRC=SRC):
     x-=X0; y-=Y0; xi,yi=math.floor(x),math.floor(y); s=[0,0,0]
     for a,wa in((xi,1-(x-xi)),(xi+1,x-xi)):
         for b,wb in((yi,1-(y-yi)),(yi+1,y-yi)):
             p=SRC[min(NR-1,max(0,b))][min(W-1,max(0,a))]
             for k in range(3): s[k]+=p[k]*wa*wb
     return s
+# The whole disc turns: the coloured part, the hub and the two white rings. The rings are round, so
+# only their light can turn: two bright arcs and two that shine in the colours of the disc
+RL=min(DC,key=lambda k:D3(PAL[k],(120,160,225)))              # light blue
+print('Farben',list(enumerate(PAL)),'Ring',RL)
+def ringlight(dx,dy,th):
+    v=math.cos(2*(math.atan2(dy,dx)-th-.7)); return 15 if v>-.35 else RL
+RING=[[False]*W for _ in range(NR)]
+for r in range(NR):
+    for x in range(W):
+        q=math.hypot((X0+x-CX)/RX,(Y0+r-CY)/RY); RING[r][x]=(q>.93 or .1<q<.2) and P[Y0+r][X0+x] in (15,14,13)
 for f in range(NF):
     th=2*math.pi*f/NF; co,si=math.cos(th),math.sin(th)
     for r in range(NR):
         y=Y0+r; L=P[y][X0:X0+W]; a,b,c,d=SP[r]
-        for x in range(2*a,2*b+2):
-            if c<=d and 2*c<=x<2*d+2: continue
+        for x in range(W):
+            dx,dy=(X0+x-CX)/RX,(y-CY)/RY; q=math.hypot(dx,dy)
+            if RING[r][x]: L[x]=ringlight(dx,dy,th); continue
+            if q>.955 or q<.17: continue
             if f:
-                dx,dy=(X0+x-CX)/RX,(y-CY)/RY
-                L[x]=dith(smp(CX+(dx*co+dy*si)*RX,CY+(-dx*si+dy*co)*RY),x,y)
+                L[x]=dith(smp(CX+(dx*co+dy*si)*RX,CY+(-dx*si+dy*co)*RY,RAW if q<.4 else SRC),x,y)   # the hub stays sharp
         frames+=bytes(L[2*k]<<4|L[2*k+1] for k in range(W//2))
 open(B+'GS.FRAMES','wb').write(frames)
 # ---------- the picture without what changes, with the line for the album ----------

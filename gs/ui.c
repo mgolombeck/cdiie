@@ -159,7 +159,7 @@ static void d_text(void)
 {
     if (scr) return;
     multi = 0;
-    wide(TX, 95, 154, 0, WHITE, LEFT, !disc ? "" : isdata(trk) ? "(data)" : titles[trk - t0]);
+    wide(TX, 95, 154, 0, WHITE, LEFT, !disc ? "" : isdata(trk) ? "(data)" : tit(trk));
     wide(TX, 111, 154, 0, WHITE, LEFT, disc ? artist : "");
     wide(TX, 127, 154, 0, WHITE, LEFT, disc ? album : "");
 }
