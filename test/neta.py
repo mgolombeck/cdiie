@@ -26,7 +26,9 @@ def make(names,artist,album,disc):
     def ws(req):
         l=req.split(b'\r\n')[0].decode(); n.q.append(l); import re
         assert 'url=ssl:tse1.mm.bing.net/th%3Fq%3D' in l or 'url=ssl:cdn-images.dzcdn.net/images/cover/0123456789abcdef0123456789abcdef/250x250-000000-80-0-0.jpg&' in l
-        return H+picture(int(re.search(r'w=(\d+)',l)[1]),int(re.search(r'h=(\d+)',l)[1]))[0]
+        w,h=(int(re.search(r'&%s=(\d+)'%k,l)[1]) for k in 'wh'); g=picture(w,h)[0]; s=re.search(r'&cx=0&cw=(\d+)&ch=(\d+)&cy=(\d+)&',l)
+        if not s: return H+g
+        x,k,y=map(int,s.groups()); b=io.BytesIO(); Image.open(io.BytesIO(g)).convert('RGB').crop((0,y,x,y+k)).convert('P',palette=Image.ADAPTIVE,colors=256).save(b,'GIF',interlace=0); return H+b.getvalue()
     class P(dict):
         def get(s,k,d=None):
             f={'10.1.1.20':cddb,'10.1.1.21':cddb,'10.1.1.22':dz,'10.1.1.23':ws}.get(k[0])

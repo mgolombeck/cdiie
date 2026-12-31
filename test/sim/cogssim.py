@@ -48,6 +48,8 @@ class CoGS:
         s.reads = 0
         s.stall = 0                # this many reads of each stream come back empty first
         s.stalled = 0
+        s.room = None              # bytes the card keeps for a slow reader, the rest is lost (None: no limit)
+        s.http = False             # True: STREAM_OPEN takes http addresses (firmware 0.181 and later)
         s.cut = None               # a stream ends after this many bytes (the engine stopped)
     def ip4(s, host):
         ip = s.net.dns.get(host)
@@ -192,13 +194,32 @@ class CoGS:
                 rep = s.net.pages.get((so['ip'], so['port'], path),
                                       b'HTTP/1.0 404 Not Found\r\n\r\n<h1>404</h1>')
                 if callable(rep): rep = rep(req)
+                lost = s.room is not None and len(rep) > s.room
+                if lost: rep = rep[:s.room]; s.lost = 1
                 for i in range(0, len(rep), 1000):
                     s.frame(0x91, bytes([sock]) + rep[i:i + 1000])
-                s.frame(0x92, bytes([sock, 0]))
+                s.frame(0x92, bytes([sock, 9 if lost else 0]))
                 del s.socks[sock]
         elif op == 0x12:
             s.socks.pop(p[0], None)
             s.frame(0x92, bytes([p[0], 0]))
+        elif op == 0x70 and s.http:              # an http address: the body of the answer, at the reader's pace
+            url = p[1:1 + p[0]].decode('latin-1'); s.streams.append(url)
+            if len(p) != p[0] + 6 or p[-1] != 4: s.frame(0x93, bytes([0xFF, 9, 0])); return
+            if s.stream is not None: s.frame(0xF0, bytes([0, 15])); return
+            host, path = url[7:].split('/', 1); req = ('GET /%s HTTP/1.0\r\nHost: %s\r\n\r\n' % (path, host)).encode()
+            rep = s.net.pages.get((s.net.dns.get(host), 80, '/' + path)); rep = rep(req) if callable(rep) else rep
+            if rep is None or b' 200 ' not in rep[:14]: s.frame(0xF0, bytes([0, 4])); return
+            s.stream = bytearray(rep.split(b'\r\n\r\n', 1)[1]); s.stalled = s.stall; s.frame(0xF0, bytes([0, 0]))
+        elif op == 0x71 and s.http:
+            s.reads += 1
+            if s.stream is None or p[0]: s.frame(0xF1, bytes([p[0], 18, 0, 0, 0, 0])); return
+            most = min(p[1] | p[2] << 8, 1536)
+            if s.stalled: s.stalled -= 1; most = 0
+            d = bytes(s.stream[:most]); del s.stream[:most]
+            fl = 5 if s.stalled or (s.stream and not d) else 1 if s.stream else 2
+            s.frame(0xF1, bytes([0, 0, fl, 0, len(d) & 0xFF, len(d) >> 8]) + d)
+        elif op == 0x72 and s.http: s.stream = None; s.frame(0xF2, bytes([p[0], 0]))
         elif op == 0x70 and s.web is not None:   # STREAM_OPEN: url_len, url, offset (4), wire bits
             url = p[1:1 + p[0]].decode('latin-1'); s.streams.append(url)
             if len(p) != p[0] + 6 or p[-1] != 4: s.frame(0x93, bytes([0xFF, 9, 0])); return

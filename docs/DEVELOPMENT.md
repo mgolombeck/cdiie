@@ -55,6 +55,10 @@ so code of an overlay needs a source file of its own. Room is tight: look at the
   `tit(t)` (sys.s) gives the address. `CDDB/T<id>` has version 2; version 1 (32 bytes, 31 letters) is read, but such
   names are looked up again. `test/tnames.py`.
 - The frames of the disc (`mkassets.py`, `mkgs.py`) turn as a whole. The rings are round, so only their light turns.
+- CoGS: a connection must be read at once, else the card loses bytes (some 25K are kept; CLOSED then has code 9, or the
+  socket stays open). Decoding the 216 x 180 picture takes longer, so with `ncard == 2` the IIgs gets it in four strips
+  of 45 lines (`STRIP` in cover.c, wsrv.nl crops with cx, cy, cw, ch after resizing), palettes 3 to 6, two tries each.
+  The 98 x 180 picture of the IIe is small enough. `test/tbig.py`, `test/tbig2.py`.
 - `info_lookup` asks the second title server whenever the first one has not delivered. Only the answer 202
   means "not in the database"; anything else is `NE_SRV`, shown with both HTTP codes (`test/tsrv.py`).
 - Key V shows the last commands and answers (`lgo`, `lg3`; `p_log` in `panel.c`), and whether a

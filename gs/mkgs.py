@@ -114,6 +114,10 @@ def span(r,R):
     dy=(Y0+r-CY)/RY
     if abs(dy)>=R: return None
     h=RX*math.sqrt(R*R-dy*dy); return CX-h-X0,CX+h-X0
+# loose dots just outside the frames
+for y in range(22,110):
+    for x in range(14,110):
+        if not (X0<=x<X0+W and Y0<=y<Y0+NR) and math.hypot((x-CX)/RX,(y-CY)/RY)<1.12: P[y][x]=0
 SP=[]
 for r in range(NR):
     a=span(r,RO); c=span(r,RI)
@@ -152,12 +156,17 @@ RING=[[False]*W for _ in range(NR)]
 for r in range(NR):
     for x in range(W):
         q=math.hypot((X0+x-CX)/RX,(Y0+r-CY)/RY); RING[r][x]=(q>.93 or .1<q<.2) and P[Y0+r][X0+x] in (15,14,13)
+def outside(r,x):                # loose dots around the disc
+    k=[i for i in range(W) if RING[r][i] and math.hypot((X0+i-CX)/RX,(Y0+r-CY)/RY)>.9]
+    return x<k[0] or x>k[-1] if k else math.hypot((X0+x-CX)/RX,(Y0+r-CY)/RY)>.97
+OUT=[[outside(r,x) for x in range(W)] for r in range(NR)]
 for f in range(NF):
     th=2*math.pi*f/NF; co,si=math.cos(th),math.sin(th)
     for r in range(NR):
         y=Y0+r; L=P[y][X0:X0+W]; a,b,c,d=SP[r]
         for x in range(W):
             dx,dy=(X0+x-CX)/RX,(y-CY)/RY; q=math.hypot(dx,dy)
+            if OUT[r][x]: L[x]=0; continue
             if RING[r][x]: L[x]=ringlight(dx,dy,th); continue
             if q>.955 or q<.17: continue
             if f:

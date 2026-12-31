@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIe%20%7C%20Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-65C02%20%7C%2065C816-blue)
 ![System](https://img.shields.io/badge/runs%20on-ProDOS%208-informational)
-![Version](https://img.shields.io/badge/version-1.0.8-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.10-brightgreen)
 ![Compiler](https://img.shields.io/badge/built%20with-cc65-orange)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20WiFi%20modem-9cf)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -19,7 +19,7 @@
 | <img src="docs/preview.gif" width="420" alt="CD//e in double hi-res, the disc is turning"> | <img src="docs/preview_gs.gif" width="420" alt="CD//gs in super hi-res, the disc is turning"> |
 | double hi-res | super hi-res |
 
-**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.8.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.8.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
+**[💾 Download](https://github.com/mgolombeck/cdiie/releases)** · **[📕 CD//e manual (PDF)](docs/CDIIE_User_Manual_v1.0.10.pdf)** · **[📘 CD//gs manual (PDF)](docs/CDIIGS_User_Manual_v1.0.10.pdf)** · **[🔧 How it works](docs/DEVELOPMENT.md)** · **[🐞 Report a problem](https://github.com/mgolombeck/cdiie/issues)**
 
 </div>
 
@@ -48,7 +48,7 @@ the disc on the screen** and lets it spin while the music plays. On a computer f
 |---|---|
 | 🎵 **A complete player** | Play, pause, previous, next, 10 seconds back and forward, any title by its number, shuffle, repeat, and a program of your own |
 | 🌍 **Titles by themselves** | Artist, album, titles, year and genre from an Internet title server |
-| 💿 **Cover on the disc** | The album cover is printed onto the turning disc, or shown on the whole screen |
+| 💿 **Cover on the disc** | The album cover is printed onto the turning disc, or shown in fine detail on the whole screen |
 | 💾 **Works offline, too** | Everything found is saved on disk and is there at once the next time |
 | 🔌 **Finds your hardware** | SCSI card, drive and network card are detected, in nearly every case without any settings |
 | 🖱️ **Keyboard, mouse, joystick** | Click the bar to jump to any place in a title |
@@ -127,7 +127,7 @@ The [changelog](CHANGELOG.md) says what is new.
 | <kbd>X</kbd> | Repeat title / disc / off | <kbd>?</kbd> | Help |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Return</kbd> | Choose and press a button | <kbd>Q</kbd> | Quit, the music plays on |
 
-The [CD//e manual](docs/CDIIE_User_Manual_v1.0.8.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.8.pdf) explain everything, with pictures.
+The [CD//e manual](docs/CDIIE_User_Manual_v1.0.10.pdf) and the [CD//gs manual](docs/CDIIGS_User_Manual_v1.0.10.pdf) explain everything, with pictures.
 
 ## How well is it tested?
 
@@ -162,7 +162,8 @@ saved in the folder `CDDB` and works offline.
 <summary><b>Which servers does it talk to?</b></summary>
 
 `freedb.dbpoweramp.com` or `gnudb.gnudb.org` for the titles, `api.deezer.com` for the address of the cover, and
-`wsrv.nl`, which makes the picture small enough for an Apple II. The manual says what each of them gets. All of
+`wsrv.nl`, which makes the picture small enough for an Apple II. If Deezer does not know the album, `wsrv.nl` gets the
+picture from a picture search (Bing). The manual says what each of them gets. All of
 this is unencrypted. You can switch the network off in the settings.
 </details>
 
@@ -190,6 +191,20 @@ That was a bug with the AppleCD 300, corrected in version 1.0.3. Please [update]
 <summary><b>After FF or REW the music starts again several times</b></summary>
 
 That was a bug with the drive MATSHITA CR-8005, corrected in version 1.0.6. Please [update](#updating).
+</details>
+
+<details>
+<summary><b>The big cover stays coarse in its lower part</b></summary>
+
+That was a bug with a CoGS card in the IIgs, corrected in version 1.0.10. Please [update](#updating). With another card
+the network was too slow or the connection was lost: press <kbd>C</kbd> once more.
+</details>
+
+<details>
+<summary><b>The names of the titles are cut off after 31 letters</b></summary>
+
+Since version 1.0.8 they have up to 60 letters. Names that an earlier version has saved are looked up again as soon as
+the CD is in the drive and there is a network.
 </details>
 
 <details>
@@ -227,7 +242,7 @@ If `loader.system` of cc65 is not found, give its path in the variable `LOADER`.
 and ProDOS from the disk image that is already in `disk/`.
 
 The tests need a C compiler, but **no Apple ROMs**: the repository has its own small emulators of the IIe and
-the IIgs, with SCSI card, CD-ROM drive, mouse, joystick, all four network cards and a tiny Internet. More than 800
+the IIgs, with SCSI card, CD-ROM drive, mouse, joystick, all four network cards and a tiny Internet. More than 900
 checks run in them, from slow and stubborn drives to a full disk.
 
 ```mermaid

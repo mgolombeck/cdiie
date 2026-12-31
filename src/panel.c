@@ -288,7 +288,7 @@ void p_help(void)
         "   C   cover on the whole screen", "   A   cover on the disc on / off", "   L   next CD-ROM drive", "   V   drive log",
         "   O   settings (network, titles)", "   Q   quit (the music plays on)"};
     u8 i, c, l;
-    head(NAME "   Keys                                                    Version 1.0.8");
+    head(NAME "   Keys                                                   Version 1.0.10");
     for (i = 0; i < 18; ++i) {
         c = i < 9 ? 2 : 40; l = (i < 9 ? i : i - 9) * 2 + 2;
         item(c, l, 7, h[i], 3);

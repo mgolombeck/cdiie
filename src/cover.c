@@ -18,6 +18,12 @@ void __fastcall__ xaux(u16 a, u16 n, u8 dir);
 #define SW 80
 #define BIG "&w=216&h=180"
 #define BW 216
+/* A CoGS keeps only some 25K of an answer for a slow reader and then loses bytes, and the big
+   picture takes longer to decode than to come. So it is fetched in four strips, each small
+   enough, and each has its own 16 colours. The number of the first line follows */
+#define STRIP "&w=216&h=180&cx=0&cw=216&ch=45&cy="
+extern u8 ncard;
+static u8 top, strips;
 #define DITH(y) dith_row(y)
 /* GIF colours -> 16 colours (median cut) and the table for the dots. keep: four of
    Daniel's colours stay, the texts beside the disc need them */
@@ -29,7 +35,7 @@ static void __fastcall__ quant(u8 keep)
     static u8 blo[16][3], bhi[16][3], ch[3];
     static u16 sum[3], num;
     static u8 *const cp[3] = {gr, gg, gb_};
-    u8 cnt = 1, k, b, c, best, w, i, max = keep ? 12 : 16, *p; u16 v;
+    u8 cnt = 1, k, b, c, best, w, i, max = keep ? 12 : 15, *p; u16 v;
     memset(bxn, 0, 256);
     for (k = 0; k < 3; ++k) {
         p = cp[k]; blo[0][k] = 255; bhi[0][k] = 0; i = 0;
@@ -54,7 +60,7 @@ static void __fastcall__ quant(u8 keep)
         idle();
     }
     for (b = c = 0; b < 16; ++b) {
-        if (keep && (b == kc[0] || b == kc[1] || b == kc[2] || b == kc[3])) {
+        if (!b || (keep && (b == kc[1] || b == kc[2] || b == kc[3]))) {     /* 0 stays black: the edge of the screen */
             v = dapal[b];
             pr[b] = (u8)(v >> 8) * 17; pg_[b] = ((u8)v >> 4) * 17; pb[b] = ((u8)v & 15) * 17;
         } else {
@@ -136,9 +142,11 @@ static u16 code(void)
 static void row(void)
 {
     if (big) {
-        DITH(gy);
 #ifdef GS
-        fl_y0 = fl_y1 = gy; scb_set(3);
+        fl_y0 = fl_y1 = gy + top;
+        DITH(fl_y0); scb_set(big);
+#else
+        DITH(gy);
 #endif
     }
     else { am_src = (u16)nl; COVPUT; aux_put(); }
@@ -170,7 +178,7 @@ static u8 __fastcall__ gif(u8 w, u8 h)
     memset(gr, 0, 256); memset(gg, 0, 256); memset(gb_, 0, 256);
     for (;;) { gr[i] = gb(); gg[i] = gb(); gb_[i] = gb(); if (!(i & 15)) idle(); if (i == n) break; ++i; }
     quant(!big);
-    if (big) { am_src = (u16)cpal; pal_put(3); }
+    if (big) { am_src = (u16)cpal; pal_put(big); }
 #else
     for (;;) {                      /* colours */
         for (x = 0; x < 3; ++x) rgb[x] = gb();
@@ -222,16 +230,32 @@ static u8 __fastcall__ gif(u8 w, u8 h)
     }
     return gy >= h;
 }
-static u8 __fastcall__ cv_get(u8 w, u8 h, const char *size)
+#ifdef GS
+#pragma code-name (push, "CODE")
+#pragma rodata-name (push, "RODATA")
+#endif
+static void __fastcall__ cv_adr(const char *size)
 {
-    u8 r = 0;
-    if (!net_open("wsrv.nl")) return 0;
-    hs("GET /?url=ssl:");
+    hs("/?url=ssl:");
     if (cvurl[0] == 1) {                /* picture search instead of an address */
         hs("tse1.mm.bing.net/th%3Fq%3D"); hesc(artist); hc('+'); hesc(album);
         hs("+album+cover%26w%3D250%26h%3D250%26c%3D7");
     } else hs(cvurl);
-    hs(size); hs("&fit=fill&output=gif&n=1");
+    hs(size);
+#ifdef GS
+    if (big && strips) { hc('0' + top / 100); hc('0' + top / 10 % 10); hc('0' + top % 10); }
+#endif
+    hs("&fit=fill&output=gif&n=1");
+}
+#ifdef GS
+#pragma code-name (pop)
+#pragma rodata-name (pop)
+#endif
+static u8 __fastcall__ cv_get(u8 w, u8 h, const char *size)
+{
+    u8 r = 0;
+    if (!net_open("wsrv.nl")) return 0;
+    hs("GET "); cv_adr(size);
     head2("wsrv.nl");
     if (body()) { tabok = 0; r = gif(w, h); }
     net_close();
@@ -340,9 +364,14 @@ void art_big(void)
         }
     }
     if (!cvurl[0]) return;
-    big = 1;
-    cv_get(BW, 180, BIG);
-    big = 0;
+    strips = ncard == 2;
+    big = 3; top = 0;                   /* 3..6: the palettes of the strips */
+    if (!strips) cv_get(BW, 180, BIG);
+    else do {
+        if (!cv_get(BW, 45, STRIP) && !nabort) cv_get(BW, 45, STRIP);   /* once more */
+        ++big; top += 45;
+    } while (top < 180 && !nabort);
+    big = top = 0;
 }
 #pragma code-name (pop)
 #pragma rodata-name (pop)

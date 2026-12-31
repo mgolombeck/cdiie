@@ -2,6 +2,16 @@
 
 All versions are for both programs, CD//e (Apple IIe) and CD//gs (Apple IIgs).
 
+## 1.0.10 (31 December 2026)
+
+(1.0.9 was not published.)
+
+- IIgs with a CoGS card: the big cover (C) often stayed coarse in its lower part. The card keeps only a part of an
+  answer for a slow reader and loses the rest. The picture now comes in four small strips, each one is tried twice.
+  As every strip has 16 colours of its own, the picture also has more colours.
+- The big cover was not fetched again at all, once a connection had ended with an error or with Esc (IIe and IIgs).
+- IIgs: the screen beside the big cover is always black, and there are no loose dots beside the disc.
+
 ## 1.0.8 (31 December 2026)
 
 - The whole disc turns now, also the inner part and the light on the outer edge.

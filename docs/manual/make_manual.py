@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # The two user manuals as PDF. Needs weasyprint; pictures: shots.py gs, shots.py 2e
-#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.8.pdf, ../CDIIGS_User_Manual_v1.0.8.pdf
+#   make_manual.py  ->  ../CDIIE_User_Manual_v1.0.10.pdf, ../CDIIGS_User_Manual_v1.0.10.pdf
 import os,re,sys
 from weasyprint import HTML
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-VER='1.0.8'; DATE='31 December 2026'
+VER='1.0.10'; DATE='31 December 2026'
 def build(GS):
     P='CD//gs' if GS else 'CD//e'; I='gs_' if GS else '2e_'
     g=lambda a,b='':a if GS else b                       # text for the IIgs / the IIe
@@ -135,7 +135,7 @@ def build(GS):
     A(fig('mode','REPEAT DISC is on. It is shown where year and genre were.','small'))
     p('Shuffle, repeat and program can be combined. At the end of the CD, or of your program, the music stops, unless repeat is on.')
     h2('Track list and program')
-    p('%s opens the list of all titles.'%k('T'))
+    p('%s opens the list of all titles, with up to 60 letters for each name (30 on discs with more than 51 titles).'%k('T'))
     A(fig('list','The track list with a program of %s titles'%g('three','four'),'mid'))
     A(table(['Key','What it does'],[[k('↑','↓'),'Go to another title'],[k('←','→'),'One page back or forward, on CDs with many titles'],[k('Return'),'Play this title'],[k('P'),'Put the title into the program, or take it out again'],[k('C'),'Clear the program'],[k('Esc')+' or '+k('T'),'Back to the player']]))
     p('A <b>program</b> is your own selection. Press %s on the titles in the order in which you want to hear them; “Prog 1”, “Prog 2” and so on show the order. Go back and press %s. If you start a title that is not in the program, the program is switched off. It is forgotten when you change the CD.'%(k('P'),k('Space')))
@@ -152,6 +152,7 @@ def build(GS):
     h2('The keys')
     A(table(['Key','What it does'],[[k('I'),'Look up the names and the cover again, for example after a network problem'],[k('C'),'Show the cover on the whole screen. It is fetched from the Internet each time. Any key goes back'],[k('A'),'Cover on the disc on or off']]))
     A(pair(fig('cover','%s: the cover on the whole screen'%'C'),fig('plain','%s: the disc without the cover'%'A')))
+    p('The large cover appears in two steps: first at once, but coarse, made from the picture on the disc, then line by line from the Internet with all details.'+g(' With a CoGS card the fine picture comes in four parts, with a short pause before each.','')+' %s stops it.'%k('Esc'))
     h2('Saved on your disk')
     p('Names and the cover for the disc are saved in the folder <code>CDDB</code>. The next time you put in this CD they are there at once, even without a network. Only the large cover needs the network every time.',
       'If a CD is not in the database, the player shows “Disc … not in the database” with the number of the CD, and plays it without names. Names cannot be typed in.')
@@ -233,8 +234,9 @@ def build(GS):
     A(table(['What happens','What to do'],[
         ['The time runs, but there is no sound','The sound comes from the drive. Connect headphones or speakers there and turn up its volume control'],
         ['The names or the cover are wrong','Different CDs can have the same number, and the picture search can make mistakes. The names cannot be changed. %s switches off the cover'%k('A')],
-        ['The music stops or starts again after 3 minutes and 38 seconds','You are using a version before 1.0.3 with an AppleCD 300. Update the program'],
-        ['After FF or REW the music starts again several times','You are using a version before 1.0.6. Update the program'],
+        ['The music stops or starts again after 3 minutes and 38 seconds, or after FF and REW','You are using a version before 1.0.6. Update the program'],
+        ['The large cover stays coarse','The fine picture did not come. Press %s once more%s'%(k('C'),g('. Up to version 1.0.8 this happened often with a CoGS card. Update the program',''))],
+        ['Names end after 31 letters','They were saved by a version before 1.0.8. Put in the CD while the network is connected, and they are looked up again'],
         ['The player hangs at “Connecting”','Start again and press %s while the start-up picture is shown. The settings then open before any search. Choose your network card, or “Off”. It also helps to start without a CD in the drive'%k('O')],
         ['The names come on one Apple but not on another','Each disk has its own folder <code>CDDB</code>. One computer may show names that it saved earlier, while the other has to ask the server. Press %s, or copy the files from <code>CDDB</code>%s'%(k('I'),g('. The covers of the IIe version cannot be used, the names can','. The covers of the IIgs version cannot be used, the names can'))],
         ['The music stops in the middle','Some drives stop at the end of a title or at a scratch. The player waits about eight seconds and then goes on by itself. If it does not, take a photo of the drive log'],
@@ -255,17 +257,17 @@ def build(GS):
     h2('Reporting a problem')
     A('<a id="c-report"></a>')
     p('Reports are welcome on the GitHub page of the project, under “Issues”. Please tell us:')
-    ul('the version, it is at the top right of the help screen (%s)'%k('?'),g('ROM version, memory and accelerator of your IIgs','which Apple IIe and which accelerator, if you have one'),'SCSI card and drive; the name of the drive is above the bar','network card','the exact words of the message, and a photo of the drive log')
+    ul('the version, it is at the top right of the help screen (%s)'%k('?'),g('ROM version, memory and accelerator of your IIgs','which Apple IIe and which accelerator, if you have one'),'SCSI card and drive; the name of the drive is above the bar; network card','the exact words of the message, and a photo of the drive log')
 
     h1('What has changed',1)
     A(table(['Version','Changes'],[
+        ['1.0.10','CoGS card in the IIgs: the big cover comes completely, every time'],
         ['1.0.8','The whole disc turns, names have up to 60 letters, clearer text screens'],
         ['1.0.7','The search for the network always ends. O during the start-up picture opens the settings first'],
         ['1.0.6','After FF, REW or a click into the bar the music no longer starts again'],
         ['1.0.5','A CoGS card is found although it also works as a disk drive'],
         ['1.0.4','The second title server is asked, too, and unknown CDs and servers that do not answer have different messages'],
-        ['1.0.3','AppleCD 300: the music no longer stops after 3 minutes and 38 seconds'],
-        ['1.0.1, 1.0.2','Scratches no longer look like a changed CD. The player only watches a CD that is playing'],
+        ['1.0.1 to 1.0.3','AppleCD 300: the music no longer stops after 3 minutes and 38 seconds'],
         ['1.0','First release']],'num'))
 
     h1('Using an emulator',1)

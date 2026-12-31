@@ -1,8 +1,8 @@
-CD//e  -  audio CD player for the 128K Apple IIe           Version 1.0.8, 31 Dec 2026
+CD//e  -  audio CD player for the 128K Apple IIe          Version 1.0.10, 31 Dec 2026
 ==================================================================================
 Screen design: Daniel (8 Bit Shack). Engine: from GS/OS95, rewritten for the 65C02.
 License: GPL v3 (ProDOS and the fonts belong to their owners).
-The complete manual: CDIIE_User_Manual_v1.0.8.pdf
+The complete manual: CDIIE_User_Manual_v1.0.10.pdf
 
 NEEDS
   Enhanced Apple IIe (65C02) with 128K
@@ -60,6 +60,7 @@ UPDATING
   (saved titles and covers). The help (?) shows the version at the top right.
 
 GOOD TO KNOW
+  The big cover (C) is coarse at first, then the fine picture comes line by line.
   "Disc ... not in the database": neither title server knows this CD.
   "Title servers do not answer: 403, 503": they refused; press I later to try again.
   Drive log (V): with an AppleCD 300 one "$47 PLAY 05 24 00 REFUSED", followed by

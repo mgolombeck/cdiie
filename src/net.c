@@ -644,6 +644,7 @@ u8 __fastcall__ net_open(const char *host)
 {
     hname = host;
     nn = np = 0; closed = mend = 0;
+    nerr = 0;                   /* (an error of the connection before, Esc for instance, is not this one's) */
     switch (ncard) {
     case 1: return uth_open();
     case 2: return cg_open();
