@@ -2,6 +2,12 @@
 
 All versions are for both programs, CD//e (Apple IIe) and CD//gs (Apple IIgs).
 
+## 1.0.7 (31 December 2026)
+
+- Fixed: "Connecting to the network" could stay for ever, and no key worked, when a CoGS card kept sending something
+  else. The search now always ends, and Esc stops it.
+- New: O pressed during the start-up picture opens the settings before any search for the network.
+
 ## 1.0.6 (30 December 2026)
 
 Tested on real hardware, in addition to the list below: CoGS card in an Apple IIgs, drive MATSHITA CR-8005.

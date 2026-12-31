@@ -351,20 +351,25 @@ static u8 cframe(void)
 }
 static const u8 cgerr[7] = {NE_CONN,NE_LINK,NE_DNS,NE_TIME,NE_CONN,NE_CONN,NE_CONN};
 static void __fastcall__ cerr(u8 c) { nerr = c < 7 ? cgerr[c] : NE_CONN; }
+/* frames until op comes. Other ones without end must not hold us: Esc, and four times cgt */
 static u8 __fastcall__ cwait(u8 op)
 {
+    u16 t = ticks;
     do {
-        if (!cframe()) return 0;
+        t_0 = t;
+        if (late(cgt << 2) || !cframe()) return 0;
         if (cgop == 0x93 && (!cg[0] || cg[0] == 0xFF)) { cerr(cg[1]); return 0; }
     } while (cgop != op);
     return 1;
 }
+/* what is left over from another program or connection, 255 frames at most */
+static void cdrain(void) { u8 n = 0; while (--n && (io_rd(1) & 0x80) && cframe()) ; }
 static u8 cg_start(void)
 {
     cgl = 0; cgt = 120;
     iw(4, 8);                   /* the frame parser starts again */
     t0set(); while (ticks - t_0 < 2) tick();
-    while (io_rd(1) & 0x80) if (!cframe()) break;   /* left over from another program */
+    cdrain();
     chdr(0, 0);                 /* PING */
     if (!cwait(0x80)) { nerr = NE_CARD; return 0; }
     chdr(8, 0);                 /* NETINFO */
@@ -377,7 +382,7 @@ static u8 cg_open(void)
 {
     u8 n = strlen(hname), i;
     cgt = 60;
-    while (io_rd(1) & 0x80) if (!cframe()) break;   /* late answers of the last connection */
+    cdrain();
     if (nabort) return 0;
     cgt = 2400;
     chdr(0x10, n + 5);
@@ -435,11 +440,13 @@ static u8 __fastcall__ fsp(u8 cmd, u8 n, u8 unit)
     sp_cmd = cmd; sp_list = (u16)fl;
     return sp_call();
 }
+/* firmware of a disk */
+static u8 __fastcall__ smart(u8 s) { return ROM(s,1) == 0x20 && !ROM(s,3); }
 static u8 fn_probe(void)
 {
     u8 s, i, n;
     for (s = 7; s; --s) {
-        if (s == 3 || ROM(s,1) != 0x20 || ROM(s,3) || ROM(s,5) != 3 || ROM(s,7)) continue;
+        if (s == 3 || !smart(s) || ROM(s,7)) continue;
         sp_disp = 0xC000 + ((u16)s << 8) + ROM(s,0xFF) + 3;
         fl[4] = 0;
         if (fsp(0, 3, 0)) continue;
@@ -608,7 +615,7 @@ static void md_close(void)
 static u8 __fastcall__ taken(u8 s)
 {
     if (s == 3) return 0;       /* (the 80 column firmware hides it) */
-    return (ROM(s,1) == 0x20 && !ROM(s,3)) || (ROM(s,5) == 0x38 && ROM(s,7) == 0x18);
+    return smart(s) || (ROM(s,5) == 0x38 && ROM(s,7) == 0x18);
 }
 u8 net_start(void)
 {

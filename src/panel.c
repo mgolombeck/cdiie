@@ -289,7 +289,7 @@ void p_help(void)
         "A  cover on the disc on / off", "L  next CD-ROM drive      V  drive log", "O  settings (network, modem, titles)", "Q  quit (the music plays on)", "Mouse and joystick work, too: button 0 = Return, 1 = play/pause, back",
         "Screen: Daniel, 8 Bit Shack      Engine: GS/OS95"};
     u8 i;
-    head(NAME "   Keys                                                    Version 1.0.6");
+    head(NAME "   Keys                                                    Version 1.0.7");
     for (i = 0; i < 15; ++i) item(2, i + 3, 78, h[i], 0);
     waitkey();
 }
@@ -356,7 +356,7 @@ u8 init(void)
     cards = cd_scan();
     /* from a fast disk: at least 2.5 seconds, or until a key is pressed */
     while (ticks - splt < 150 && !(*(volatile u8 *)0xC000 & 0x80)) vblwait();
-    *(volatile u8 *)0xC010 = 0;
+    if ((*(volatile u8 *)0xC000 | 32) != ('o' | 0x80)) *(volatile u8 *)0xC010 = 0;    /* O: see main */
 #ifndef GS
     show();
     stash(0);

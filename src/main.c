@@ -595,7 +595,7 @@ static void lookup(void)
 {
     static const char *const cn[5] = {"", "Uthernet II", "CoGS", "FujiNet", "Modem"};
     u8 r;
-    msg("Connecting to the network...");
+    msg("Connecting (Esc: stop)...");
     ov(0); ov(2);
     if (!net_start()) { nmsg(0); return; }
     sn = 0; ss(cn[ncard]); ss(": looking up titles..."); msg(sb);
@@ -769,6 +769,7 @@ void main(void)
     if (!init()) goto out;
     ov(4); cd_select(0);
     redraw();
+    if ((inkey() | 32) == 'o') panel(1);     /* pressed during the start-up picture: before any search */
     look(1);
     tt = ticks;
     for (;;) {

@@ -65,6 +65,9 @@ absolute addresses, because indexed writes may read the register first.
 A CoGS has disk firmware ($Cn01 = $20, $Cn03 = $00, ...). So it is looked for in every slot except 6 by its own
 signature ($C0n5 = $A2, $C0n6 not 0), with reads only, and `cd_scan` skips it. The slot of the CD drive is left out. `test/tcogs.py` has such a card.
 
+Frames that nobody asked for must not hold the search: `cwait` has a time limit and sees Esc, `cdrain` reads at most
+255 frames (`test/thang.py`).
+
 ## Covers (`find.c`, `cover.c`)
 Deezer gives the address of the picture, wsrv.nl turns it into a small GIF. If Deezer has
 nothing, wsrv.nl fetches the preview of a picture search. The GIF is decoded line by line
